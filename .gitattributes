@@ -1,0 +1,27 @@
+# Normalize line endings to LF across platforms
+* text=auto eol=lf
+
+# Explicit text types
+*.php   text
+*.ts    text
+*.tsx   text
+*.js    text
+*.jsx   text
+*.json  text
+*.md    text
+*.yml   text
+*.yaml  text
+
+# Treat docs & HTML mockups as documentation (excluded from language stats)
+docs/**            linguist-documentation
+docs/mockups/*.html linguist-documentation
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff  binary
+*.woff2 binary

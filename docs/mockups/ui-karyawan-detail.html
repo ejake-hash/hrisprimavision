@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prima Vision — Layar Detail Karyawan (Cuti · Selfie · Slip)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --surface-0:#F5F6F8; --surface-1:#ECEEF1; --surface-2:#FFFFFF;
+  --border:rgba(17,24,39,0.08); --border-strong:rgba(17,24,39,0.18);
+  --text-primary:#1A1D1F; --text-secondary:#6B7280; --text-muted:#9CA3AF;
+  --text-accent:#185FA5; --bg-accent:#E6F1FB;
+  --text-success:#0F6E56; --bg-success:#E1F5EE;
+  --text-warning:#854F0B; --bg-warning:#FAEEDA;
+  --text-danger:#A32D2D; --bg-danger:#FCEBEB;
+  --fill-accent:#185FA5; --on-accent:#FFFFFF;
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-0:#151719; --surface-1:#1E2124; --surface-2:#26292D;
+    --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.22);
+    --text-primary:#F3F4F6; --text-secondary:#9CA3AF; --text-muted:#6B7280;
+    --text-accent:#85B7EB; --bg-accent:#0C447C;
+    --text-success:#5DCAA5; --bg-success:#085041;
+    --text-warning:#EF9F27; --bg-warning:#633806;
+    --text-danger:#F09595; --bg-danger:#791F1F;
+    --fill-accent:#378ADD; --on-accent:#0B1220;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--surface-1);display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;font-family:var(--font-sans);color:var(--text-primary)}
+.pv-seg{display:inline-flex;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:4px;gap:2px}
+.pv-segb{border:none;background:none;cursor:pointer;font-family:inherit;font-size:13px;color:var(--text-secondary);padding:8px 14px;border-radius:9px;display:flex;align-items:center;gap:6px}
+.pv-segb.active{background:var(--bg-accent);color:var(--text-accent)}
+.pv-phone{width:392px;height:760px;background:var(--surface-0);border:0.5px solid var(--border);border-radius:38px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,0.12)}
+.pv-modal{height:100%;flex-direction:column}
+.pv-appbar{flex-shrink:0;height:54px;background:var(--surface-2);border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 14px}
+.pv-appbar .t{font-size:16px;font-weight:500;color:var(--text-primary)}
+.pv-ico{background:none;border:none;cursor:pointer;color:var(--text-secondary);display:flex;font-size:22px}
+.pv-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.pv-act{flex-shrink:0;padding:12px 16px;background:var(--surface-2);border-top:0.5px solid var(--border)}
+.pv-btn{width:100%;height:48px;border:none;border-radius:12px;background:var(--fill-accent);color:var(--on-accent);font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit}
+.pv-lab{font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block}
+.pv-field{width:100%;border:0.5px solid var(--border-strong);border-radius:10px;background:var(--surface-2);padding:12px 13px;font-size:14px;color:var(--text-primary);display:flex;align-items:center;justify-content:space-between}
+.pv-pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:20px}
+.pv-row{display:flex;align-items:center;justify-content:space-between}
+.pv-hint{color:var(--text-muted);font-size:12px}
+</style>
+</head>
+<body>
+  <div class="pv-seg" id="pv-seg">
+    <button class="pv-segb active" data-target="cuti"><i class="ti ti-calendar-plus" aria-hidden="true"></i>Ajukan cuti</button>
+    <button class="pv-segb" data-target="selfie"><i class="ti ti-camera" aria-hidden="true"></i>Selfie absen</button>
+    <button class="pv-segb" data-target="slip"><i class="ti ti-file-text" aria-hidden="true"></i>Detail slip</button>
+  </div>
+
+  <div class="pv-phone">
+
+    <div class="pv-modal" id="m-cuti" style="display:flex">
+      <div class="pv-appbar"><button class="pv-ico" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i></button><span class="t">Ajukan cuti</span></div>
+      <div class="pv-body">
+        <div>
+          <label class="pv-lab">Jenis cuti</label>
+          <div class="pv-field"><span>Cuti tahunan</span><i class="ti ti-chevron-down" style="color:var(--text-muted)" aria-hidden="true"></i></div>
+          <div class="pv-hint" style="margin-top:6px"><i class="ti ti-info-circle" aria-hidden="true"></i> Sisa saldo 8 hari</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label class="pv-lab">Tanggal mulai</label><div class="pv-field"><span>10 Jul 2026</span><i class="ti ti-calendar" style="color:var(--text-muted)" aria-hidden="true"></i></div></div>
+          <div><label class="pv-lab">Tanggal selesai</label><div class="pv-field"><span>11 Jul 2026</span><i class="ti ti-calendar" style="color:var(--text-muted)" aria-hidden="true"></i></div></div>
+        </div>
+        <div class="pv-row" style="background:var(--bg-accent);border-radius:10px;padding:11px 13px">
+          <span style="font-size:13px;color:var(--text-accent)">Total pengajuan</span>
+          <span class="pv-pill" style="background:var(--surface-2);color:var(--text-accent)"><i class="ti ti-clock" aria-hidden="true"></i>2 hari kerja</span>
+        </div>
+        <div>
+          <label class="pv-lab">Alasan</label>
+          <div style="border:0.5px solid var(--border-strong);border-radius:10px;background:var(--surface-2);padding:12px 13px;min-height:74px;font-size:14px;color:var(--text-primary)">Keperluan keluarga di luar kota.</div>
+        </div>
+        <div>
+          <label class="pv-lab">Lampiran (opsional)</label>
+          <div style="border:1px dashed var(--border-strong);border-radius:10px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-secondary)">
+            <i class="ti ti-upload" style="font-size:22px" aria-hidden="true"></i>
+            <span style="font-size:13px">Unggah dokumen pendukung</span>
+          </div>
+        </div>
+        <div>
+          <label class="pv-lab">Disetujui oleh</label>
+          <div class="pv-row" style="border:0.5px solid var(--border);border-radius:10px;padding:10px 13px;background:var(--surface-2)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:34px;height:34px;border-radius:50%;background:var(--bg-accent);color:var(--text-accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500">RK</div>
+              <div><div style="font-size:14px;color:var(--text-primary)">Rina Kusuma</div><div class="pv-hint">Manajer Keuangan</div></div>
+            </div>
+            <span class="pv-pill" style="background:var(--bg-warning);color:var(--text-warning)">Menunggu</span>
+          </div>
+        </div>
+      </div>
+      <div class="pv-act"><button class="pv-btn"><i class="ti ti-send" aria-hidden="true"></i>Kirim pengajuan</button></div>
+    </div>
+
+    <div class="pv-modal" id="m-selfie" style="display:none">
+      <div class="pv-appbar" style="background:#15181c;border-bottom:0.5px solid rgba(255,255,255,0.08)">
+        <button class="pv-ico" style="color:rgba(255,255,255,0.85)" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+        <span class="t" style="color:#fff">Absen masuk</span>
+        <span id="pv-selfietime" style="margin-left:auto;color:rgba(255,255,255,0.7);font-size:14px">07:58</span>
+      </div>
+      <div style="flex:1;background:#15181c;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px" id="pv-camarea">
+        <div style="width:230px;height:230px;border-radius:50%;border:2px dashed rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.03)">
+          <i class="ti ti-user-scan" style="font-size:76px;color:rgba(255,255,255,0.35)" aria-hidden="true"></i>
+        </div>
+        <div style="color:rgba(255,255,255,0.75);font-size:13px">Posisikan wajah di dalam lingkaran</div>
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px">
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border-radius:10px;padding:10px 13px;color:#fff;font-size:13px"><i class="ti ti-map-pin" style="color:#85B7EB" aria-hidden="true"></i>Kantor Pusat · dalam radius 100 m</div>
+          <div style="display:flex;align-items:center;gap:8px;background:rgba(93,202,165,0.12);border-radius:10px;padding:10px 13px;color:#9FE1CB;font-size:13px"><i class="ti ti-shield-check" aria-hidden="true"></i>GPS asli terverifikasi</div>
+        </div>
+      </div>
+      <div class="pv-act" style="background:#15181c;border-top:0.5px solid rgba(255,255,255,0.08);text-align:center">
+        <button id="pv-capture" style="width:72px;height:72px;border-radius:50%;border:4px solid rgba(255,255,255,0.25);background:var(--fill-accent);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto"><i class="ti ti-camera" aria-hidden="true"></i></button>
+        <div style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:8px" id="pv-caplabel">Ketuk untuk ambil foto & absen</div>
+      </div>
+    </div>
+
+    <div class="pv-modal" id="m-slip" style="display:none">
+      <div class="pv-appbar"><button class="pv-ico" aria-label="Kembali"><i class="ti ti-arrow-left" aria-hidden="true"></i></button><span class="t">Slip gaji</span><button class="pv-ico" style="margin-left:auto" aria-label="Unduh"><i class="ti ti-download" aria-hidden="true"></i></button></div>
+      <div class="pv-body">
+        <div>
+          <div class="pv-hint">PT Karya Sistem Nusantara</div>
+          <div class="pv-row" style="margin-top:2px"><span style="font-size:16px;font-weight:500;color:var(--text-primary)">Periode Juni 2026</span><span class="pv-pill" style="background:var(--bg-success);color:var(--text-success)">Dibayar</span></div>
+          <div class="pv-hint" style="margin-top:2px">Andi Pratama · EMP-00124 · Staff Keuangan</div>
+        </div>
+        <div style="background:var(--bg-accent);border-radius:12px;padding:16px;text-align:center">
+          <div style="font-size:12px;color:var(--text-accent)">Gaji bersih (take-home)</div>
+          <div style="font-size:28px;font-weight:500;color:var(--text-accent)">Rp 8.450.000</div>
+        </div>
+        <div style="border:0.5px solid var(--border);border-radius:12px;background:var(--surface-2);padding:6px 15px">
+          <div class="pv-row" style="padding:9px 0;border-bottom:0.5px solid var(--border)"><span style="font-size:13px;font-weight:500;color:var(--text-primary)">Pendapatan</span><span style="font-size:13px;color:var(--text-success)">Rp 9.200.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">Gaji pokok</span><span style="font-size:13px;color:var(--text-primary)">Rp 6.500.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">Tunjangan jabatan</span><span style="font-size:13px;color:var(--text-primary)">Rp 1.500.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">Tunjangan transport</span><span style="font-size:13px;color:var(--text-primary)">Rp 700.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">Lembur (4 jam)</span><span style="font-size:13px;color:var(--text-primary)">Rp 500.000</span></div>
+        </div>
+        <div style="border:0.5px solid var(--border);border-radius:12px;background:var(--surface-2);padding:6px 15px">
+          <div class="pv-row" style="padding:9px 0;border-bottom:0.5px solid var(--border)"><span style="font-size:13px;font-weight:500;color:var(--text-primary)">Potongan</span><span style="font-size:13px;color:var(--text-danger)">- Rp 750.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">BPJS Ketenagakerjaan (JHT+JP)</span><span style="font-size:13px;color:var(--text-primary)">Rp 196.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">BPJS Kesehatan (1%)</span><span style="font-size:13px;color:var(--text-primary)">Rp 80.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">PPh 21 (TER kategori A)</span><span style="font-size:13px;color:var(--text-primary)">Rp 224.000</span></div>
+          <div class="pv-row" style="padding:7px 0"><span class="pv-hint">Kasbon (cicilan 1/3)</span><span style="font-size:13px;color:var(--text-primary)">Rp 250.000</span></div>
+        </div>
+        <div style="border:0.5px solid var(--border);border-radius:12px;background:var(--surface-2);padding:6px 15px">
+          <div class="pv-row" style="padding:8px 0"><span class="pv-hint">Dibayar ke</span><span style="font-size:13px;color:var(--text-primary)">BCA ···· 1234</span></div>
+          <div class="pv-row" style="padding:8px 0;border-top:0.5px solid var(--border)"><span class="pv-hint">Tanggal bayar</span><span style="font-size:13px;color:var(--text-primary)">30 Jun 2026</span></div>
+        </div>
+      </div>
+      <div class="pv-act"><button class="pv-btn"><i class="ti ti-download" aria-hidden="true"></i>Unduh PDF</button></div>
+    </div>
+
+  </div>
+
+<script>
+(function(){
+  var segs=document.querySelectorAll('#pv-seg .pv-segb');
+  var map={cuti:'m-cuti',selfie:'m-selfie',slip:'m-slip'};
+  function show(name){
+    Object.keys(map).forEach(function(k){ var el=document.getElementById(map[k]); if(el) el.style.display = k===name?'flex':'none'; });
+    segs.forEach(function(s){ s.classList.toggle('active', s.getAttribute('data-target')===name); });
+  }
+  segs.forEach(function(s){ s.addEventListener('click',function(){ show(s.getAttribute('data-target')); }); });
+
+  function pad(n){return (n<10?'0':'')+n;}
+  var stEl=document.getElementById('pv-selfietime');
+  function tick(){ var d=new Date(); if(stEl) stEl.textContent=pad(d.getHours())+':'+pad(d.getMinutes()); }
+  tick(); setInterval(tick,1000);
+
+  var cap=document.getElementById('pv-capture');
+  var cam=document.getElementById('pv-camarea');
+  var caplabel=document.getElementById('pv-caplabel');
+  if(cap){ cap.addEventListener('click',function(){
+    var d=new Date(); var now=pad(d.getHours())+':'+pad(d.getMinutes());
+    cam.innerHTML='<div style="width:230px;height:230px;border-radius:50%;border:2px solid #5DCAA5;display:flex;align-items:center;justify-content:center;background:rgba(93,202,165,0.12)"><i class="ti ti-circle-check" style="font-size:88px;color:#5DCAA5"></i></div><div style="color:#fff;font-size:16px;font-weight:500">Absen masuk berhasil</div><div style="color:rgba(255,255,255,0.7);font-size:13px">Tercatat pukul '+now+' · Kantor Pusat</div>';
+    cap.style.background='#0F6E56'; cap.innerHTML='<i class="ti ti-check"></i>';
+    if(caplabel) caplabel.textContent='Berhasil · '+now;
+  }); }
+
+  show('cuti');
+})();
+</script>
+</body>
+</html>

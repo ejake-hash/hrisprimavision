@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prima Vision — MSS Atasan (Adaptif per Jenjang, Rumah Sakit)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --surface-0:#F5F6F8; --surface-1:#ECEEF1; --surface-2:#FFFFFF;
+  --border:rgba(17,24,39,0.08); --border-strong:rgba(17,24,39,0.18);
+  --text-primary:#1A1D1F; --text-secondary:#6B7280; --text-muted:#9CA3AF;
+  --text-accent:#185FA5; --bg-accent:#E6F1FB;
+  --text-success:#0F6E56; --bg-success:#E1F5EE;
+  --text-warning:#854F0B; --bg-warning:#FAEEDA;
+  --text-danger:#A32D2D; --bg-danger:#FCEBEB;
+  --fill-accent:#185FA5; --on-accent:#FFFFFF;
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-0:#151719; --surface-1:#1E2124; --surface-2:#26292D;
+    --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.22);
+    --text-primary:#F3F4F6; --text-secondary:#9CA3AF; --text-muted:#6B7280;
+    --text-accent:#85B7EB; --bg-accent:#0C447C;
+    --text-success:#5DCAA5; --bg-success:#085041;
+    --text-warning:#EF9F27; --bg-warning:#633806;
+    --text-danger:#F09595; --bg-danger:#791F1F;
+    --fill-accent:#378ADD; --on-accent:#0B1220;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--surface-1);display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px;font-family:var(--font-sans);color:var(--text-primary)}
+.ms-seg{display:inline-flex;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:4px;gap:2px;flex-wrap:wrap;justify-content:center}
+.ms-segb{border:none;background:none;cursor:pointer;font-family:inherit;font-size:12px;color:var(--text-secondary);padding:8px 12px;border-radius:9px}
+.ms-segb.active{background:var(--bg-accent);color:var(--text-accent)}
+.ms-phone{width:392px;height:772px;background:var(--surface-0);border:0.5px solid var(--border);border-radius:38px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,0.12)}
+.ms-status{height:30px;background:var(--surface-2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:var(--text-secondary)}
+.ms-screens{flex:1;overflow-y:auto}
+.ms-screen{padding:14px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.ms-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px}
+.ms-nav{height:64px;background:var(--surface-2);border-top:0.5px solid var(--border);display:flex}
+.ms-tab{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-muted);font-size:11px;padding:0;font-family:inherit;position:relative}
+.ms-tab.active{color:var(--text-accent)}
+.ms-tab i{font-size:20px}
+.ms-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:20px}
+.ms-row{display:flex;align-items:center;justify-content:space-between}
+.ms-hint{color:var(--text-muted);font-size:12px}
+.ms-metric{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.ms-metric .v{font-size:22px;font-weight:500;color:var(--text-primary)}
+.ms-metric .l{font-size:11px;color:var(--text-secondary)}
+.ms-badge{position:absolute;top:8px;right:calc(50% - 22px);min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--text-danger);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center}
+.ms-btn{flex:1;height:44px;border-radius:11px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px}
+</style>
+</head>
+<body>
+  <div class="ms-seg" id="ms-seg">
+    <button class="ms-segb active" data-lvl="unit">Kepala Unit</button>
+    <button class="ms-segb" data-lvl="bagian">Kepala Bagian</button>
+    <button class="ms-segb" data-lvl="bidang">Kepala Bidang</button>
+    <button class="ms-segb" data-lvl="direksi">Direksi</button>
+  </div>
+
+  <div class="ms-phone">
+    <div class="ms-status"><span id="ms-clock">08:15</span><span style="display:flex;gap:6px;align-items:center"><i class="ti ti-wifi" aria-hidden="true"></i><i class="ti ti-battery-3" aria-hidden="true"></i></span></div>
+
+    <div class="ms-screens" id="ms-screens">
+
+      <section class="ms-screen" data-screen="home">
+        <div class="ms-row">
+          <div style="display:flex;align-items:center;gap:11px">
+            <div id="h-ini" style="width:44px;height:44px;border-radius:50%;background:var(--bg-accent);color:var(--text-accent);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px">SW</div>
+            <div>
+              <div style="font-size:15px;font-weight:500;color:var(--text-primary)" id="h-name">Ns. Sarah Wijaya</div>
+              <div class="ms-hint" id="h-role">Kepala Unit · Rawat Inap A</div>
+            </div>
+          </div>
+          <button aria-label="Notifikasi" style="background:none;border:none;cursor:pointer;color:var(--text-secondary)"><i class="ti ti-bell" style="font-size:22px" aria-hidden="true"></i></button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px">
+          <div class="ms-metric" style="background:var(--bg-accent);border-color:transparent"><div class="v" style="color:var(--text-accent)" id="m-wait">5</div><div class="l" style="color:var(--text-accent)">Perlu approval</div></div>
+          <div class="ms-metric"><div class="v" id="m-present">15/18</div><div class="l">Hadir</div></div>
+          <div class="ms-metric"><div class="v" id="m-leave">1</div><div class="l">Cuti</div></div>
+        </div>
+
+        <div class="ms-row" style="margin-top:2px"><span style="font-size:14px;font-weight:500;color:var(--text-primary)">Perlu persetujuan Anda</span><span class="ms-hint" id="h-seeall">Lihat semua</span></div>
+        <div id="home-approvals" style="display:flex;flex-direction:column;gap:9px"></div>
+
+        <div class="ms-card">
+          <div class="ms-row" style="margin-bottom:10px"><span style="font-size:14px;font-weight:500;color:var(--text-primary)">Kehadiran tim hari ini</span></div>
+          <div id="home-att" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px"></div>
+        </div>
+      </section>
+
+      <section class="ms-screen" data-screen="approve">
+        <div style="font-size:18px;font-weight:500;color:var(--text-primary)">Persetujuan</div>
+        <div id="ap-featured"></div>
+        <div class="ms-row"><span style="font-size:14px;font-weight:500;color:var(--text-primary)">Antrean lainnya</span></div>
+        <div id="ap-list" style="display:flex;flex-direction:column;gap:9px"></div>
+      </section>
+
+      <section class="ms-screen" data-screen="team">
+        <div class="ms-row"><span style="font-size:18px;font-weight:500;color:var(--text-primary)" id="team-title">Tim</span><span class="ms-pill" style="background:var(--bg-accent);color:var(--text-accent)" id="team-size">18 orang</span></div>
+        <div id="team-metrics" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px"></div>
+        <div class="ms-hint" id="team-mode">Menampilkan per individu</div>
+        <div class="ms-card" style="padding:4px 16px" id="team-list"></div>
+      </section>
+
+      <section class="ms-screen" data-screen="report">
+        <div style="font-size:18px;font-weight:500;color:var(--text-primary)" id="rep-title">Laporan</div>
+        <div id="rep-cards" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px"></div>
+        <div class="ms-card">
+          <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:12px" id="rep-bartitle">Kehadiran</div>
+          <div id="rep-bars" style="display:flex;flex-direction:column;gap:11px"></div>
+        </div>
+      </section>
+
+      <section class="ms-screen" data-screen="profile">
+        <div class="ms-card" style="text-align:center;padding:20px 16px">
+          <div id="pf-ini" style="width:62px;height:62px;border-radius:50%;background:var(--bg-accent);color:var(--text-accent);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:20px;margin:0 auto 10px">SW</div>
+          <div style="font-size:16px;font-weight:500;color:var(--text-primary)" id="pf-name">Ns. Sarah Wijaya</div>
+          <div class="ms-hint" id="pf-role">Kepala Unit · Rawat Inap A</div>
+        </div>
+        <div class="ms-card" style="padding:4px 16px">
+          <div class="ms-row" style="padding:11px 0"><span class="ms-hint">Rentang kendali</span><span style="font-size:13px;color:var(--text-primary)" id="pf-span">18 pelaksana</span></div>
+          <div class="ms-row" style="padding:11px 0;border-top:0.5px solid var(--border)"><span class="ms-hint">Melapor ke</span><span style="font-size:13px;color:var(--text-primary)" id="pf-boss">Kepala Bagian</span></div>
+        </div>
+        <div class="ms-card">
+          <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:8px">Wewenang persetujuan</div>
+          <div id="pf-auth" style="display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <nav class="ms-nav" id="ms-nav">
+      <button class="ms-tab active" data-target="home"><i class="ti ti-home" aria-hidden="true"></i>Beranda</button>
+      <button class="ms-tab" data-target="approve"><i class="ti ti-file-check" aria-hidden="true"></i>Approval<span class="ms-badge" id="nav-badge">5</span></button>
+      <button class="ms-tab" data-target="team"><i class="ti ti-users" aria-hidden="true"></i>Tim</button>
+      <button class="ms-tab" data-target="report"><i class="ti ti-chart-bar" aria-hidden="true"></i>Laporan</button>
+      <button class="ms-tab" data-target="profile"><i class="ti ti-user" aria-hidden="true"></i>Profil</button>
+    </nav>
+  </div>
+
+<script>
+(function(){
+  var CHAIN=['Pengaju','Kepala Unit','Kepala Bagian','Kepala Bidang','Direksi'];
+  function tb(type){ if(type==='Cuti')return 'background:var(--bg-accent);color:var(--text-accent)'; if(type==='Lembur')return 'background:var(--bg-warning);color:var(--text-warning)'; return 'background:var(--bg-success);color:var(--text-success)'; }
+  function sp(s){ if(s==='hadir')return 'background:var(--bg-success);color:var(--text-success)'; if(s==='telat')return 'background:var(--bg-warning);color:var(--text-warning)'; if(s==='cuti')return 'background:var(--bg-accent);color:var(--text-accent)'; if(s==='baik')return 'background:var(--bg-success);color:var(--text-success)'; if(s==='cukup')return 'background:var(--bg-warning);color:var(--text-warning)'; return 'background:var(--bg-danger);color:var(--text-danger)'; }
+  function stxt(s){ return {hadir:'Hadir',telat:'Telat',cuti:'Cuti',absen:'Tidak hadir',baik:'Baik',cukup:'Cukup'}[s]||s; }
+
+  var D={
+    unit:{ini:'SW',name:'Ns. Sarah Wijaya',title:'Kepala Unit',scope:'Rawat Inap A',boss:'Kepala Bagian',span:'18 pelaksana',
+      team:18,present:'15/18',att:{hadir:15,telat:2,cuti:1,absen:0},wait:5,chainIdx:1,mode:'individu',
+      auth:['Cuti & izin harian pelaksana','Lembur unit','Reimburse s.d. Rp 500rb'],
+      approvals:[
+        {ini:'AP',name:'Andi Pratama',role:'Perawat Pelaksana',type:'Cuti',detail:'Cuti tahunan · 10–11 Jul (2 hari)',reason:'Keperluan keluarga.'},
+        {ini:'RO',name:'Rani Oktaviani',role:'Perawat Pelaksana',type:'Lembur',detail:'Lembur 3 jam · 3 Jul',reason:'Backup shift malam.'},
+        {ini:'DL',name:'Dewi Lestari',role:'Bidan',type:'Reimburse',detail:'Transport dinas · Rp 180.000',reason:'Antar pasien rujukan.'},
+        {ini:'YT',name:'Yanto',role:'Perawat',type:'Cuti',detail:'Izin sakit · 2 Jul (1 hari)',reason:'Demam.'},
+        {ini:'SR',name:'Siti Rahayu',role:'Perawat',type:'Lembur',detail:'Lembur 2 jam · 1 Jul',reason:'Pasien membludak.'}],
+      members:[{name:'Andi Pratama',role:'Perawat',status:'hadir',info:'Masuk 07:02'},{name:'Rani Oktaviani',role:'Perawat',status:'hadir',info:'Masuk 06:58'},{name:'Dewi Lestari',role:'Bidan',status:'telat',info:'Masuk 07:22'},{name:'Yanto',role:'Perawat',status:'cuti',info:'Izin sakit'},{name:'Siti Rahayu',role:'Perawat',status:'hadir',info:'Masuk 07:10'}],
+      repTitle:'Laporan unit',cards:[{l:'Hadir hari ini',v:'92%'},{l:'Rata-rata bln',v:'95%'},{l:'Lembur (jam)',v:'48'}],barTitle:'Kehadiran per shift',bars:[{l:'Pagi',v:96},{l:'Siang',v:92},{l:'Malam',v:88}]},
+
+    bagian:{ini:'BS',name:'dr. Budi Santoso',title:'Kepala Bagian',scope:'Keperawatan',boss:'Kepala Bidang',span:'5 unit · 96 orang',
+      team:96,present:'82/96',att:{hadir:82,telat:6,cuti:5,absen:3},wait:8,chainIdx:2,mode:'unit',
+      auth:['Cuti panjang & mutasi antar-unit','Persetujuan tahap-2 dari Kepala Unit','Reimburse s.d. Rp 3jt'],
+      approvals:[
+        {ini:'AP',name:'Andi Pratama · via Unit RI-A',role:'Diteruskan Ns. Sarah',type:'Cuti',detail:'Cuti tahunan · 10–11 Jul (2 hari)',reason:'Sudah disetujui Kepala Unit.'},
+        {ini:'HN',name:'Hendra N. · via Unit IGD',role:'Diteruskan Ka. Unit IGD',type:'Cuti',detail:'Cuti panjang · 14 hari',reason:'Umrah.'},
+        {ini:'MW',name:'Maya W. · via Unit ICU',role:'Diteruskan Ka. Unit ICU',type:'Reimburse',detail:'Pelatihan · Rp 1.750.000',reason:'Sertifikasi BTCLS.'},
+        {ini:'RF',name:'Rifki A. · via Unit RI-B',role:'Diteruskan Ka. Unit RI-B',type:'Lembur',detail:'Lembur 12 jam · minggu ini',reason:'Kekurangan shift.'}],
+      members:[{name:'Unit Rawat Inap A',role:'18 orang',status:'baik',info:'Hadir 15/18'},{name:'Unit Rawat Inap B',role:'24 orang',status:'baik',info:'Hadir 20/24'},{name:'Unit IGD',role:'20 orang',status:'baik',info:'Hadir 18/20'},{name:'Unit ICU',role:'16 orang',status:'cukup',info:'Hadir 13/16'},{name:'Unit Poliklinik',role:'18 orang',status:'baik',info:'Hadir 16/18'}],
+      repTitle:'Laporan bagian',cards:[{l:'Pegawai',v:'96'},{l:'Kehadiran',v:'85%'},{l:'Unit',v:'5'}],barTitle:'Kehadiran per unit',bars:[{l:'RI-A',v:83},{l:'RI-B',v:83},{l:'IGD',v:90},{l:'ICU',v:81},{l:'Poli',v:89}]},
+
+    bidang:{ini:'AW',name:'dr. Andri Wibowo, Sp.PD',title:'Kepala Bidang',scope:'Pelayanan Medis',boss:'Direksi',span:'4 bagian · 240 orang',
+      team:240,present:'210/240',att:{hadir:210,telat:12,cuti:14,absen:4},wait:6,chainIdx:3,mode:'bagian',
+      auth:['Kebijakan pelayanan medis','Persetujuan tahap-3 & eskalasi','Reimburse s.d. Rp 10jt'],
+      approvals:[
+        {ini:'HN',name:'Hendra N. · via Bagian Keperawatan',role:'Eskalasi cuti panjang',type:'Cuti',detail:'Cuti panjang · 14 hari',reason:'Perlu persetujuan Kepala Bidang.'},
+        {ini:'TS',name:'Tim Radiologi · via Penunjang',role:'Pengajuan pelatihan',type:'Reimburse',detail:'Workshop · Rp 8.400.000',reason:'Update kompetensi alat baru.'},
+        {ini:'KB',name:'Bagian Rawat Jalan',role:'Usulan tambahan shift',type:'Lembur',detail:'Lembur akhir pekan · 40 jam',reason:'Antrean poli meningkat.'}],
+      members:[{name:'Bagian Keperawatan',role:'96 orang',status:'baik',info:'Hadir 82/96'},{name:'Bagian Rawat Jalan',role:'48 orang',status:'baik',info:'Hadir 40/48'},{name:'Bagian Rawat Inap',role:'64 orang',status:'cukup',info:'Hadir 53/64'},{name:'Bagian Penunjang Medis',role:'32 orang',status:'baik',info:'Hadir 28/32'}],
+      repTitle:'Laporan bidang',cards:[{l:'Pegawai',v:'240'},{l:'Kehadiran',v:'87%'},{l:'Bagian',v:'4'}],barTitle:'Kehadiran per bagian',bars:[{l:'Keperawatan',v:85},{l:'Rawat Jalan',v:83},{l:'Rawat Inap',v:83},{l:'Penunjang',v:88}]},
+
+    direksi:{ini:'HG',name:'dr. Hendra Gunawan, MARS',title:'Direktur',scope:'RS Prima Medika',boss:'Dewan Pengawas',span:'5 bidang · 640 orang',
+      team:640,present:'571/640',att:{hadir:571,telat:20,cuti:34,absen:15},wait:3,chainIdx:4,mode:'bidang',
+      auth:['Persetujuan akhir & kebijakan RS','Rekrutmen & pengangkatan','Anggaran & reimburse besar'],
+      approvals:[
+        {ini:'AW',name:'dr. Andri · via Bidang Yanmed',role:'Persetujuan akhir cuti panjang',type:'Cuti',detail:'Cuti panjang · 30 hari',reason:'Studi lanjut S2.'},
+        {ini:'SD',name:'Bidang SDM',role:'Usulan rekrutmen',type:'Reimburse',detail:'Rekrutmen 5 perawat ICU',reason:'Rasio perawat:pasien.'},
+        {ini:'KU',name:'Bidang Keuangan',role:'Reimburse besar',type:'Reimburse',detail:'Alkes · Rp 12.000.000',reason:'Penggantian nebulizer.'}],
+      members:[{name:'Bidang Pelayanan Medis',role:'240 orang',status:'baik',info:'Hadir 210/240'},{name:'Bidang Keperawatan',role:'180 orang',status:'baik',info:'Hadir 158/180'},{name:'Bidang Penunjang',role:'120 orang',status:'cukup',info:'Hadir 98/120'},{name:'Bidang Umum & Keu.',role:'60 orang',status:'baik',info:'Hadir 54/60'},{name:'Bidang SDM',role:'60 orang',status:'baik',info:'Hadir 51/60'}],
+      repTitle:'Ringkasan RS',cards:[{l:'Total pegawai',v:'640'},{l:'Kehadiran',v:'89%'},{l:'Biaya SDM',v:'4,8M'}],barTitle:'Kehadiran per bidang',bars:[{l:'Yanmed',v:88},{l:'Keperawatan',v:88},{l:'Penunjang',v:82},{l:'Umum/Keu',v:90},{l:'SDM',v:91}]}
+  };
+
+  var cur='unit';
+  function d(){return D[cur];}
+
+  function chainHTML(idx){
+    return CHAIN.map(function(r,i){
+      var state=i<idx?'done':(i===idx?'cur':'pend');
+      var ic=state==='done'?'ti-circle-check':(state==='cur'?'ti-clock':'ti-circle');
+      var col=state==='done'?'var(--text-success)':(state==='cur'?'var(--text-accent)':'var(--text-muted)');
+      var label=r+(state==='cur'?' (Anda)':'');
+      var st=i===0?'Diajukan 08:40':(state==='done'?'Disetujui':(state==='cur'?'Menunggu keputusan Anda':'Menunggu'));
+      return '<div style="display:flex;align-items:center;gap:10px;padding:5px 0"><i class="ti '+ic+'" style="font-size:18px;color:'+col+'"></i><div style="flex:1"><div style="font-size:13px;color:var(--text-primary);font-weight:'+(state==='cur'?'500':'400')+'">'+label+'</div></div><div style="font-size:11px;color:'+(state==='cur'?'var(--text-accent)':'var(--text-muted)')+'">'+st+'</div></div>';
+    }).join('');
+  }
+
+  function render(){
+    var x=d();
+    document.getElementById('h-ini').textContent=x.ini;
+    document.getElementById('pf-ini').textContent=x.ini;
+    document.getElementById('h-name').textContent=x.name;
+    document.getElementById('pf-name').textContent=x.name;
+    document.getElementById('h-role').textContent=x.title+' · '+x.scope;
+    document.getElementById('pf-role').textContent=x.title+' · '+x.scope;
+    document.getElementById('m-wait').textContent=x.wait;
+    document.getElementById('m-present').textContent=x.present;
+    document.getElementById('m-leave').textContent=x.att.cuti;
+    document.getElementById('nav-badge').textContent=x.wait;
+    document.getElementById('pf-span').textContent=x.span;
+    document.getElementById('pf-boss').textContent=x.boss;
+
+    document.getElementById('home-approvals').innerHTML=x.approvals.slice(0,2).map(function(a){
+      return '<div class="ms-card" style="padding:11px 14px"><div class="ms-row"><div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:var(--surface-1);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500">'+a.ini+'</div><div><div style="font-size:13px;color:var(--text-primary)">'+a.name+'</div><div class="ms-hint">'+a.detail+'</div></div></div><span class="ms-pill" style="'+tb(a.type)+'">'+a.type+'</span></div></div>';
+    }).join('');
+
+    var A=x.att;
+    var cells=[['Hadir',A.hadir,'var(--text-success)'],['Telat',A.telat,'var(--text-warning)'],['Cuti',A.cuti,'var(--text-accent)'],['Absen',A.absen,'var(--text-danger)']];
+    document.getElementById('home-att').innerHTML=cells.map(function(c){return '<div style="text-align:center"><div style="font-size:20px;font-weight:500;color:'+c[2]+'">'+c[1]+'</div><div class="ms-hint">'+c[0]+'</div></div>';}).join('');
+
+    var f=x.approvals[0];
+    document.getElementById('ap-featured').innerHTML='<div class="ms-card"><div class="ms-row" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:11px"><div style="width:40px;height:40px;border-radius:50%;background:var(--bg-accent);color:var(--text-accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">'+f.ini+'</div><div><div style="font-size:14px;font-weight:500;color:var(--text-primary)">'+f.name+'</div><div class="ms-hint">'+f.role+'</div></div></div><span class="ms-pill" style="'+tb(f.type)+'">'+f.type+'</span></div><div style="background:var(--surface-1);border-radius:10px;padding:11px 13px;margin-bottom:12px"><div style="font-size:13px;color:var(--text-primary)">'+f.detail+'</div><div class="ms-hint" style="margin-top:3px">'+f.reason+'</div></div><div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px">Alur persetujuan berjenjang</div><div style="border-top:0.5px solid var(--border);padding-top:6px;margin-bottom:12px">'+chainHTML(x.chainIdx)+'<div class="ms-hint" style="margin-top:4px"><i class="ti ti-info-circle" aria-hidden="true"></i> Alur mengikuti kebijakan RS; sebagian pengajuan cukup s.d. Kepala Bagian.</div></div><div style="display:flex;gap:10px"><button class="ms-btn" id="ms-reject" style="border:0.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-danger)"><i class="ti ti-x" aria-hidden="true"></i>Tolak</button><button class="ms-btn" id="ms-approve" style="border:none;background:var(--fill-accent);color:var(--on-accent)"><i class="ti ti-check" aria-hidden="true"></i>Setujui</button></div></div>';
+
+    document.getElementById('ap-list').innerHTML=x.approvals.slice(1).map(function(a){
+      return '<div class="ms-card" style="padding:11px 14px"><div class="ms-row"><div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:var(--surface-1);color:var(--text-secondary);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500">'+a.ini+'</div><div><div style="font-size:13px;color:var(--text-primary)">'+a.name+'</div><div class="ms-hint">'+a.detail+'</div></div></div><span class="ms-pill" style="'+tb(a.type)+'">'+a.type+'</span></div></div>';
+    }).join('');
+
+    document.getElementById('team-title').textContent=x.mode==='individu'?'Tim '+x.scope:x.scope;
+    document.getElementById('team-size').textContent=x.team+' orang';
+    document.getElementById('team-mode').textContent=x.mode==='individu'?'Menampilkan per individu':'Menampilkan per '+x.mode;
+    var tcells=[['Hadir',A.hadir,'var(--text-success)'],['Telat',A.telat,'var(--text-warning)'],['Cuti',A.cuti,'var(--text-accent)'],['Absen',A.absen,'var(--text-danger)']];
+    document.getElementById('team-metrics').innerHTML=tcells.map(function(c){return '<div class="ms-metric"><div class="v" style="color:'+c[2]+'">'+c[1]+'</div><div class="l">'+c[0]+'</div></div>';}).join('');
+    document.getElementById('team-list').innerHTML=x.members.map(function(m,i){
+      return '<div class="ms-row" style="padding:11px 0;'+(i>0?'border-top:0.5px solid var(--border)':'')+'"><div><div style="font-size:14px;color:var(--text-primary)">'+m.name+'</div><div class="ms-hint">'+m.role+' · '+m.info+'</div></div><span class="ms-pill" style="'+sp(m.status)+'">'+stxt(m.status)+'</span></div>';
+    }).join('');
+
+    document.getElementById('rep-title').textContent=x.repTitle;
+    document.getElementById('rep-cards').innerHTML=x.cards.map(function(c){return '<div class="ms-metric"><div class="v" style="font-size:19px">'+c.v+'</div><div class="l">'+c.l+'</div></div>';}).join('');
+    document.getElementById('rep-bartitle').textContent=x.barTitle;
+    document.getElementById('rep-bars').innerHTML=x.bars.map(function(b){
+      return '<div><div class="ms-row" style="margin-bottom:5px"><span style="font-size:13px;color:var(--text-primary)">'+b.l+'</span><span style="font-size:12px;color:var(--text-secondary)">'+b.v+'%</span></div><div style="height:8px;border-radius:6px;background:var(--surface-1);overflow:hidden"><div style="height:100%;width:'+b.v+'%;background:var(--fill-accent);border-radius:6px"></div></div></div>';
+    }).join('');
+
+    document.getElementById('pf-auth').innerHTML=x.auth.map(function(a){return '<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-primary)"><i class="ti ti-shield-check" style="color:var(--text-success)" aria-hidden="true"></i>'+a+'</div>';}).join('');
+
+    var ap=document.getElementById('ms-approve');
+    if(ap){ ap.addEventListener('click',function(){
+      var next=x.chainIdx<4?('diteruskan ke '+CHAIN[x.chainIdx+1]):'disetujui final';
+      document.getElementById('ap-featured').innerHTML='<div class="ms-card" style="text-align:center;padding:22px 16px"><i class="ti ti-circle-check" style="font-size:40px;color:var(--text-success)"></i><div style="font-size:15px;font-weight:500;color:var(--text-primary);margin-top:8px">Pengajuan disetujui</div><div class="ms-hint" style="margin-top:3px">'+f.name.split(' · ')[0]+' · '+next+'</div></div>';
+    }); }
+    var rj=document.getElementById('ms-reject');
+    if(rj){ rj.addEventListener('click',function(){
+      document.getElementById('ap-featured').innerHTML='<div class="ms-card" style="text-align:center;padding:22px 16px"><i class="ti ti-circle-x" style="font-size:40px;color:var(--text-danger)"></i><div style="font-size:15px;font-weight:500;color:var(--text-primary);margin-top:8px">Pengajuan ditolak</div><div class="ms-hint" style="margin-top:3px">Pemberitahuan dikirim ke pengaju</div></div>';
+    }); }
+  }
+
+  var segs=document.querySelectorAll('#ms-seg .ms-segb');
+  segs.forEach(function(s){ s.addEventListener('click',function(){ cur=s.getAttribute('data-lvl'); segs.forEach(function(z){z.classList.toggle('active',z===s);}); render(); }); });
+
+  var screens=document.querySelectorAll('#ms-screens .ms-screen');
+  var tabs=document.querySelectorAll('#ms-nav .ms-tab');
+  function show(n){ screens.forEach(function(s){ s.style.display=s.getAttribute('data-screen')===n?'flex':'none'; }); tabs.forEach(function(t){ t.classList.toggle('active',t.getAttribute('data-target')===n); }); var sc=document.getElementById('ms-screens'); if(sc)sc.scrollTop=0; }
+  tabs.forEach(function(t){ t.addEventListener('click',function(){ show(t.getAttribute('data-target')); }); });
+  document.getElementById('h-seeall').addEventListener('click',function(){ show('approve'); });
+
+  function pad(n){return(n<10?'0':'')+n;}
+  var ck=document.getElementById('ms-clock');
+  function tick(){var t=new Date();if(ck)ck.textContent=pad(t.getHours())+':'+pad(t.getMinutes());}
+  tick(); setInterval(tick,1000);
+
+  render(); show('home');
+})();
+</script>
+</body>
+</html>

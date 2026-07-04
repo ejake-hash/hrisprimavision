@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Domains\Core\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreEmployeeRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()->can('employee.create');
+    }
+
+    public function rules(): array
+    {
+        return [
+            'employee_number' => ['required', 'string', 'max:50', Rule::unique('employees', 'employee_number')],
+            'full_name' => ['required', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'gender' => ['nullable', Rule::in(['M', 'F'])],
+            'birth_place' => ['nullable', 'string', 'max:255'],
+            'birth_date' => ['nullable', 'date'],
+            'nik' => ['nullable', 'string', 'size:16'],
+            'npwp' => ['nullable', 'string', 'max:30'],
+            'ptkp_status' => ['nullable', Rule::in(['TK/0', 'TK/1', 'TK/2', 'TK/3', 'K/0', 'K/1', 'K/2', 'K/3'])],
+            'marital_status' => ['nullable', 'string', 'max:50'],
+            'religion' => ['nullable', 'string', 'max:50'],
+            'address' => ['nullable', 'string'],
+            'branch_id' => ['nullable', 'integer', Rule::exists('company_branches', 'id')],
+            'department_id' => ['nullable', 'integer', Rule::exists('departments', 'id')],
+            'position_id' => ['nullable', 'integer', Rule::exists('positions', 'id')],
+            'manager_id' => ['nullable', 'integer', Rule::exists('employees', 'id')],
+            'join_date' => ['required', 'date'],
+            'employment_status' => ['nullable', Rule::in(['probation', 'contract', 'permanent', 'resigned', 'terminated'])],
+            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+        ];
+    }
+}

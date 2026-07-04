@@ -1,0 +1,47 @@
+# Local development infrastructure for Prima Vision HRIS.
+# Spins up PostgreSQL 16 + Redis 7 that the Laravel backend connects to.
+# The apps themselves (Laravel backend, React frontend) run on the host during dev.
+#
+#   docker compose up -d        # start services
+#   docker compose down         # stop
+#   docker compose down -v      # stop + wipe data volumes
+#
+# Match these credentials with backend/.env (DB_* and REDIS_*).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: primavision-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: primavision
+      POSTGRES_USER: primavision
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U primavision -d primavision"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: primavision-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  redisdata:

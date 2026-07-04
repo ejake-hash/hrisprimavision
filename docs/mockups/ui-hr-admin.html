@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prima Vision — HR Admin (Desktop)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --surface-0:#F5F6F8; --surface-1:#ECEEF1; --surface-2:#FFFFFF;
+  --border:rgba(17,24,39,0.08); --border-strong:rgba(17,24,39,0.18);
+  --text-primary:#1A1D1F; --text-secondary:#6B7280; --text-muted:#9CA3AF;
+  --text-accent:#185FA5; --bg-accent:#E6F1FB;
+  --text-success:#0F6E56; --bg-success:#E1F5EE;
+  --text-warning:#854F0B; --bg-warning:#FAEEDA;
+  --text-danger:#A32D2D; --bg-danger:#FCEBEB;
+  --fill-accent:#185FA5; --on-accent:#FFFFFF;
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-0:#151719; --surface-1:#1E2124; --surface-2:#26292D;
+    --border:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.22);
+    --text-primary:#F3F4F6; --text-secondary:#9CA3AF; --text-muted:#6B7280;
+    --text-accent:#85B7EB; --bg-accent:#0C447C;
+    --text-success:#5DCAA5; --bg-success:#085041;
+    --text-warning:#EF9F27; --bg-warning:#633806;
+    --text-danger:#F09595; --bg-danger:#791F1F;
+    --fill-accent:#378ADD; --on-accent:#0B1220;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--surface-1);display:flex;justify-content:center;align-items:flex-start;padding:24px;font-family:var(--font-sans);color:var(--text-primary)}
+.hx-win{width:100%;max-width:1180px;border:0.5px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface-0);box-shadow:0 12px 40px rgba(0,0,0,0.10)}
+.hx-chrome{height:34px;background:var(--surface-2);border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:7px;padding:0 12px}
+.hx-dot{width:10px;height:10px;border-radius:50%}
+.hx-url{margin-left:8px;font-size:11px;color:var(--text-muted);background:var(--surface-0);border:0.5px solid var(--border);border-radius:6px;padding:3px 10px}
+.hx-main{display:flex;min-height:600px}
+.hx-side{width:210px;flex-shrink:0;background:var(--surface-2);border-right:0.5px solid var(--border);display:flex;flex-direction:column;padding:14px 12px}
+.hx-nav{border:none;background:none;cursor:pointer;font-family:inherit;width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;font-size:13px;color:var(--text-secondary);margin-bottom:2px}
+.hx-nav i{font-size:18px}
+.hx-nav.active{background:var(--bg-accent);color:var(--text-accent)}
+.hx-content{flex:1;padding:20px;min-width:0}
+.hx-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px}
+.hx-metric{background:var(--surface-2);border:0.5px solid var(--border);border-radius:10px;padding:12px 14px}
+.hx-metric .v{font-size:21px;font-weight:500;color:var(--text-primary)}
+.hx-metric .l{font-size:12px;color:var(--text-secondary)}
+.hx-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:20px}
+.hx-btn{height:34px;border-radius:8px;font-size:12.5px;font-weight:500;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;padding:0 13px}
+.hx-tw{overflow-x:auto}
+table.hx-tb{width:100%;border-collapse:collapse;min-width:520px}
+.hx-tb th{text-align:left;font-size:11.5px;font-weight:500;color:var(--text-muted);padding:9px 12px;border-bottom:0.5px solid var(--border);white-space:nowrap}
+.hx-tb td{font-size:12.5px;color:var(--text-primary);padding:11px 12px;border-bottom:0.5px solid var(--border);white-space:nowrap}
+.hx-av{width:30px;height:30px;border-radius:50%;background:var(--bg-accent);color:var(--text-accent);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.hx-row{display:flex;align-items:center;justify-content:space-between}
+.hx-hint{color:var(--text-muted);font-size:11.5px}
+</style>
+</head>
+<body>
+  <div class="hx-win">
+    <div class="hx-chrome"><span class="hx-dot" style="background:#F09595"></span><span class="hx-dot" style="background:#FAC775"></span><span class="hx-dot" style="background:#9FE1CB"></span><span class="hx-url">app.primavision.id/admin</span></div>
+    <div class="hx-main">
+
+      <aside class="hx-side">
+        <div style="display:flex;align-items:center;gap:9px;padding:4px 8px 14px">
+          <div style="width:28px;height:28px;border-radius:7px;background:var(--fill-accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500">P</div>
+          <div><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Prima Vision</div><div class="hx-hint">RS Prima Medika</div></div>
+        </div>
+        <button class="hx-nav" data-s="dash"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</button>
+        <button class="hx-nav active" data-s="emp"><i class="ti ti-users" aria-hidden="true"></i>Data Karyawan</button>
+        <button class="hx-nav" data-s="pay"><i class="ti ti-cash" aria-hidden="true"></i>Payroll</button>
+        <button class="hx-nav" data-s="att"><i class="ti ti-clock-hour-4" aria-hidden="true"></i>Absensi &amp; Cuti</button>
+        <button class="hx-nav" data-s="dash"><i class="ti ti-user-plus" aria-hidden="true"></i>Rekrutmen</button>
+        <button class="hx-nav" data-s="dash"><i class="ti ti-chart-bar" aria-hidden="true"></i>Laporan</button>
+        <button class="hx-nav" data-s="dash"><i class="ti ti-settings" aria-hidden="true"></i>Pengaturan</button>
+        <div style="margin-top:auto;display:flex;align-items:center;gap:9px;padding:9px;border-top:0.5px solid var(--border)">
+          <div class="hx-av">SW</div><div><div style="font-size:12.5px;color:var(--text-primary)">Sri Wahyuni</div><div class="hx-hint">HR Admin</div></div>
+        </div>
+      </aside>
+
+      <main class="hx-content">
+        <div class="hx-row" style="margin-bottom:16px">
+          <div style="font-size:19px;font-weight:500;color:var(--text-primary)" id="hx-title">Data Karyawan</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="display:flex;align-items:center;gap:6px;border:0.5px solid var(--border-strong);border-radius:8px;padding:0 10px;height:34px"><i class="ti ti-search" style="font-size:16px;color:var(--text-muted)" aria-hidden="true"></i><input placeholder="Cari karyawan…" style="border:none;background:none;outline:none;font-size:12.5px;color:var(--text-primary);width:140px;font-family:inherit"></div>
+            <button aria-label="Notifikasi" style="border:none;background:none;cursor:pointer;color:var(--text-secondary);position:relative"><i class="ti ti-bell" style="font-size:20px" aria-hidden="true"></i><span style="position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;background:var(--text-danger)"></span></button>
+            <div class="hx-av">SW</div>
+          </div>
+        </div>
+
+        <section data-screen="emp">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+            <div class="hx-metric"><div class="v">640</div><div class="l">Total pegawai</div></div>
+            <div class="hx-metric"><div class="v">628</div><div class="l">Aktif</div></div>
+            <div class="hx-metric"><div class="v">180</div><div class="l">PKWT (kontrak)</div></div>
+            <div class="hx-metric"><div class="v">448</div><div class="l">PKWTT (tetap)</div></div>
+          </div>
+          <div class="hx-row" style="margin-bottom:12px">
+            <div style="display:flex;gap:8px">
+              <button class="hx-btn" style="border:0.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-secondary)"><i class="ti ti-filter" aria-hidden="true"></i>Departemen</button>
+              <button class="hx-btn" style="border:0.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-secondary)"><i class="ti ti-filter" aria-hidden="true"></i>Status</button>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="hx-btn" style="border:0.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-secondary)"><i class="ti ti-download" aria-hidden="true"></i>Ekspor</button>
+              <button class="hx-btn" style="border:none;background:var(--fill-accent);color:#fff"><i class="ti ti-plus" aria-hidden="true"></i>Tambah karyawan</button>
+            </div>
+          </div>
+          <div class="hx-card hx-tw">
+            <table class="hx-tb">
+              <thead><tr><th>Karyawan</th><th>Jabatan · Unit</th><th>Kontrak</th><th>Bergabung</th><th>Status</th><th></th></tr></thead>
+              <tbody id="emp-rows"></tbody>
+            </table>
+            <div class="hx-row" style="padding:11px 14px"><span class="hx-hint">Menampilkan 1–6 dari 640</span><div style="display:flex;gap:6px"><button class="hx-btn" style="border:0.5px solid var(--border);background:var(--surface-2);color:var(--text-secondary);padding:0 10px"><i class="ti ti-chevron-left" aria-hidden="true"></i></button><button class="hx-btn" style="border:0.5px solid var(--border);background:var(--surface-2);color:var(--text-secondary);padding:0 10px"><i class="ti ti-chevron-right" aria-hidden="true"></i></button></div></div>
+          </div>
+        </section>
+
+        <section data-screen="pay" style="display:none">
+          <div class="hx-card" style="padding:14px 16px;margin-bottom:13px">
+            <div class="hx-row">
+              <div style="display:flex;align-items:center;gap:10px"><span style="font-size:15px;font-weight:500;color:var(--text-primary)">Periode Juni 2026</span><span class="hx-pill" id="pay-status" style="background:var(--bg-warning);color:var(--text-warning)">Review</span></div>
+              <button class="hx-btn" id="pay-run" style="border:none;background:var(--fill-accent);color:#fff"><i class="ti ti-lock" aria-hidden="true"></i>Setujui &amp; kunci periode</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;margin-top:13px;flex-wrap:wrap" id="pay-steps"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:13px">
+            <div class="hx-metric"><div class="v">640</div><div class="l">Karyawan</div></div>
+            <div class="hx-metric"><div class="v">5,92 M</div><div class="l">Bruto (Rp)</div></div>
+            <div class="hx-metric"><div class="v">412 jt</div><div class="l">BPJS (Rp)</div></div>
+            <div class="hx-metric"><div class="v">168 jt</div><div class="l">PPh 21 (Rp)</div></div>
+            <div class="hx-metric" style="background:var(--bg-accent);border-color:transparent"><div class="v" style="color:var(--text-accent)">5,34 M</div><div class="l" style="color:var(--text-accent)">THP (Rp)</div></div>
+          </div>
+          <div class="hx-card hx-tw">
+            <table class="hx-tb">
+              <thead><tr><th>Karyawan</th><th>Bruto</th><th>BPJS</th><th>PPh 21</th><th>THP</th><th>Status</th></tr></thead>
+              <tbody id="pay-rows"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;margin-top:11px;font-size:11.5px;color:var(--text-secondary)"><i class="ti ti-shield-check" style="color:var(--text-success)" aria-hidden="true"></i>Perhitungan mengikuti PMK 168/2023 (PPh 21 TER) &amp; tarif BPJS berlaku Maret 2026.</div>
+        </section>
+
+        <section data-screen="att" style="display:none">
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-bottom:14px">
+            <div class="hx-metric"><div class="v" style="color:var(--text-success)">571</div><div class="l">Hadir</div></div>
+            <div class="hx-metric"><div class="v" style="color:var(--text-warning)">20</div><div class="l">Telat</div></div>
+            <div class="hx-metric"><div class="v" style="color:var(--text-accent)">34</div><div class="l">Cuti</div></div>
+            <div class="hx-metric"><div class="v" style="color:var(--text-danger)">15</div><div class="l">Tidak hadir</div></div>
+            <div class="hx-metric"><div class="v">89%</div><div class="l">Kehadiran</div></div>
+          </div>
+          <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:9px">Kehadiran hari ini</div>
+          <div class="hx-card hx-tw" style="margin-bottom:16px">
+            <table class="hx-tb">
+              <thead><tr><th>Karyawan</th><th>Unit</th><th>Masuk</th><th>Pulang</th><th>Status</th></tr></thead>
+              <tbody id="att-rows"></tbody>
+            </table>
+          </div>
+          <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:9px">Antrean persetujuan HR</div>
+          <div id="att-queue" style="display:flex;flex-direction:column;gap:9px"></div>
+        </section>
+
+        <section data-screen="dash" style="display:none">
+          <div class="hx-card" style="padding:44px;text-align:center;color:var(--text-muted)">
+            <i class="ti ti-layout-dashboard" style="font-size:32px" aria-hidden="true"></i>
+            <div style="font-size:13px;margin-top:10px">Modul ini di luar cakupan mockup — fokus pada Data Karyawan, Payroll, dan Absensi &amp; Cuti.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+(function(){
+  var emp=[
+    ['AW','dr. Andri Wibowo, Sp.PD','EMP-00012','Dokter Spesialis · Bidang Yanmed','PKWTT','2019','Aktif','ok'],
+    ['SW','Ns. Sarah Wijaya','EMP-00088','Kepala Unit · Rawat Inap A','PKWTT','2020','Aktif','ok'],
+    ['AP','Andi Pratama','EMP-00124','Perawat Pelaksana · Rawat Inap A','PKWT','2023','Aktif','ok'],
+    ['DL','Dewi Lestari','EMP-00131','Bidan · VK / Bersalin','PKWT','2024','Aktif','ok'],
+    ['RO','Rani Oktaviani','EMP-00140','Perawat · IGD','PKWT','2024','Aktif','ok'],
+    ['BH','Budi Hartono','EMP-00051','Analis Lab · Penunjang Medis','PKWTT','2018','Cuti','lv']
+  ];
+  document.getElementById('emp-rows').innerHTML=emp.map(function(r){
+    var kontrak=r[4]==='PKWTT'?'background:var(--bg-success);color:var(--text-success)':'background:var(--bg-warning);color:var(--text-warning)';
+    var stat=r[7]==='ok'?'background:var(--bg-success);color:var(--text-success)':'background:var(--bg-accent);color:var(--text-accent)';
+    return '<tr><td><div style="display:flex;align-items:center;gap:10px"><span class="hx-av">'+r[0]+'</span><div><div style="color:var(--text-primary)">'+r[1]+'</div><div class="hx-hint">'+r[2]+'</div></div></div></td><td style="color:var(--text-secondary)">'+r[3]+'</td><td><span class="hx-pill" style="'+kontrak+'">'+r[4]+'</span></td><td style="color:var(--text-secondary)">'+r[5]+'</td><td><span class="hx-pill" style="'+stat+'">'+r[6]+'</span></td><td><button aria-label="Aksi" style="border:none;background:none;cursor:pointer;color:var(--text-muted)"><i class="ti ti-dots-vertical" aria-hidden="true"></i></button></td></tr>';
+  }).join('');
+
+  var pay=[
+    ['dr. Andri Wibowo','28.000.000','480.000','3.200.000','24.320.000'],
+    ['Ns. Sarah Wijaya','11.500.000','345.000','420.000','10.735.000'],
+    ['Andi Pratama','9.200.000','276.000','224.000','8.450.000'],
+    ['Dewi Lestari','7.800.000','234.000','95.000','7.471.000'],
+    ['Rani Oktaviani','7.500.000','225.000','88.000','7.187.000']
+  ];
+  document.getElementById('pay-rows').innerHTML=pay.map(function(r){
+    return '<tr><td style="color:var(--text-primary)">'+r[0]+'</td><td>'+r[1]+'</td><td style="color:var(--text-secondary)">'+r[2]+'</td><td style="color:var(--text-secondary)">'+r[3]+'</td><td style="font-weight:500">'+r[4]+'</td><td><span class="hx-pill" style="background:var(--bg-success);color:var(--text-success)">Terhitung</span></td></tr>';
+  }).join('');
+
+  function paySteps(active){
+    var s=['Draft','Hitung','Review','Approve','Bayar'];
+    var ai=s.indexOf(active);
+    document.getElementById('pay-steps').innerHTML=s.map(function(v,i){
+      var done=i<ai,cur=i===ai;
+      var col=done?'var(--text-success)':(cur?'var(--text-accent)':'var(--text-muted)');
+      var ic=done?'ti-circle-check':(cur?'ti-circle-dot':'ti-circle');
+      return '<span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:'+col+'"><i class="ti '+ic+'" style="font-size:15px"></i>'+v+'</span>'+(i<s.length-1?'<i class="ti ti-chevron-right" style="font-size:13px;color:var(--text-muted)" aria-hidden="true"></i>':'');
+    }).join('');
+  }
+  paySteps('Review');
+  document.getElementById('pay-run').addEventListener('click',function(){
+    paySteps('Bayar');
+    var b=document.getElementById('pay-status'); b.textContent='Terkunci'; b.style.background='var(--bg-success)'; b.style.color='var(--text-success)';
+    this.innerHTML='<i class="ti ti-check" aria-hidden="true"></i>Periode terkunci'; this.style.background='var(--surface-1)'; this.style.color='var(--text-secondary)';
+  });
+
+  var att=[
+    ['Andi Pratama','RI-A','07:02','15:04','hadir','Kantor'],
+    ['Rani Oktaviani','IGD','06:58','—','hadir','Kantor'],
+    ['Dewi Lestari','VK','07:22','—','telat','Kantor'],
+    ['Yanto','RI-A','—','—','cuti','—'],
+    ['Rudi Santoso','Poli','07:15','—','flag','Fake GPS terdeteksi']
+  ];
+  function sp(s){return s==='hadir'?'background:var(--bg-success);color:var(--text-success)':s==='telat'?'background:var(--bg-warning);color:var(--text-warning)':s==='cuti'?'background:var(--bg-accent);color:var(--text-accent)':'background:var(--bg-danger);color:var(--text-danger)';}
+  function stt(s){return {hadir:'Hadir',telat:'Telat',cuti:'Cuti',flag:'Ditandai'}[s];}
+  document.getElementById('att-rows').innerHTML=att.map(function(r){
+    var extra=r[4]==='flag'?'<div class="hx-hint" style="color:var(--text-danger)"><i class="ti ti-alert-triangle" aria-hidden="true"></i> '+r[5]+'</div>':'';
+    return '<tr><td style="color:var(--text-primary)">'+r[0]+extra+'</td><td style="color:var(--text-secondary)">'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><span class="hx-pill" style="'+sp(r[4])+'">'+stt(r[4])+'</span></td></tr>';
+  }).join('');
+
+  var q=[
+    ['ti-calendar','Cuti · Andi Pratama','Disetujui Kepala Bagian — menunggu posting HR','var(--text-accent)'],
+    ['ti-clock','Lembur · Rani Oktaviani','Disetujui Kepala Unit — verifikasi HR','var(--text-warning)'],
+    ['ti-cash','Reimburse · Dewi Lestari · Rp 180.000','Disetujui — menunggu pembayaran','var(--text-success)']
+  ];
+  document.getElementById('att-queue').innerHTML=q.map(function(r){
+    return '<div class="hx-card" style="padding:11px 14px"><div class="hx-row"><div style="display:flex;align-items:center;gap:11px"><i class="ti '+r[0]+'" style="font-size:19px;color:'+r[3]+'" aria-hidden="true"></i><div><div style="font-size:13px;color:var(--text-primary)">'+r[1]+'</div><div class="hx-hint">'+r[2]+'</div></div></div><div style="display:flex;gap:7px"><button class="hx-btn" style="border:0.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-secondary);padding:0 11px">Detail</button><button class="hx-btn" style="border:none;background:var(--fill-accent);color:#fff;padding:0 11px">Proses</button></div></div></div>';
+  }).join('');
+
+  var titles={emp:'Data Karyawan',pay:'Proses Payroll',att:'Absensi & Cuti',dash:'Dashboard'};
+  var navs=document.querySelectorAll('.hx-nav');
+  var secs=document.querySelectorAll('[data-screen]');
+  navs.forEach(function(n){ n.addEventListener('click',function(){
+    var s=n.getAttribute('data-s');
+    navs.forEach(function(z){z.classList.remove('active');}); n.classList.add('active');
+    secs.forEach(function(sec){ sec.style.display=sec.getAttribute('data-screen')===s?'block':'none'; });
+    document.getElementById('hx-title').textContent=titles[s];
+  }); });
+})();
+</script>
+</body>
+</html>

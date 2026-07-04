@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* PrimaVision identity — "putih awan + biru muda" (cloud white + light blue). */
+:root {
+  --radius: 0.625rem;
+
+  --background: #f4f8fc;
+  --foreground: #16283d;
+  --card: #ffffff;
+  --card-foreground: #16283d;
+  --popover: #ffffff;
+  --popover-foreground: #16283d;
+  --primary: #2d82e3;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf2fb;
+  --secondary-foreground: #1e3a5f;
+  --muted: #edf3fa;
+  --muted-foreground: #5c7189;
+  --accent: #e7f1fc;
+  --accent-foreground: #1e6fcc;
+  --destructive: #de4e3d;
+  --destructive-foreground: #ffffff;
+  --success: #12805b;
+  --success-soft: #e1f4ec;
+  --warning: #8a6314;
+  --warning-soft: #fbf1da;
+  --info: #2d82e3;
+  --info-soft: #e7f1fc;
+  --border: #e6eef7;
+  --input: #e6eef7;
+  --ring: #2d82e3;
+}
+
+/* Dark tokens are prepared (navy + light blue) but the toggle/audit is a separate task. */
+.dark {
+  --background: #0e1622;
+  --foreground: #e7eef7;
+  --card: #151f2e;
+  --card-foreground: #e7eef7;
+  --popover: #151f2e;
+  --popover-foreground: #e7eef7;
+  --primary: #5aa0ea;
+  --primary-foreground: #0b1420;
+  --secondary: #1e2c3f;
+  --secondary-foreground: #e7eef7;
+  --muted: #1a2636;
+  --muted-foreground: #9daec4;
+  --accent: #17273d;
+  --accent-foreground: #a9cbf3;
+  --destructive: #ef6a59;
+  --destructive-foreground: #0b1420;
+  --success: #3fbe86;
+  --success-soft: #123023;
+  --warning: #e0a94b;
+  --warning-soft: #33290f;
+  --info: #5aa0ea;
+  --info-soft: #17273d;
+  --border: #26374f;
+  --input: #2a3d57;
+  --ring: #5aa0ea;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

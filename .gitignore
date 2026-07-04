@@ -1,0 +1,36 @@
+# ── Root monorepo .gitignore ──
+# Subprojects (backend/, frontend/) keep their own .gitignore for framework
+# artifacts. This file covers OS/editor junk and root-level secrets.
+
+# OS
+.DS_Store
+.AppleDouble
+Thumbs.db
+desktop.ini
+
+# Editors / IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# Env & secrets (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Logs & temp
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Root-level node (tooling, if any)
+/node_modules/
+
+# Build / coverage artifacts that may appear at root
+/coverage/
+/dist/
