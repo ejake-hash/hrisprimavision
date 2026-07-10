@@ -1,7 +1,7 @@
 import type * as React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useActProfileChange, useProfileChanges, useSubmitProfileChange } from './api'
+import { useActProfileChange, useMyProfilePhoto, useProfileChanges, useSubmitProfileChange, useUploadMyPhoto } from './api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,58 @@ const STATUS_VARIANT: Record<string, React.ComponentProps<typeof Badge>['variant
   rejected: 'destructive',
 }
 
+const EMPTY_FORM = {
+  phone: '', email: '', address: '', almamater: '', instagram: '', tiktok: '',
+}
+
+/** Social/almamater fields rendered as a second row of the self-service form. */
+const SOCIAL_FIELDS = ['almamater', 'instagram', 'tiktok'] as const
+
+const initials = (name: string) =>
+  name.split(' ').slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+
+/** Self-service profile photo — uploaded directly (no HR approval). */
+function ProfilePhotoCard() {
+  const { t } = useTranslation()
+  const { data } = useMyProfilePhoto()
+  const upload = useUploadMyPhoto()
+  const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!file) return setPreview(null)
+    const url = URL.createObjectURL(file)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  const shown = preview ?? data?.photo_url ?? null
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{t('selfservice.photo_title')}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center gap-4">
+        <div className="bg-primary/10 text-primary flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full text-xl font-semibold">
+          {shown ? <img src={shown} alt="" className="h-full w-full object-cover" /> : initials(data?.full_name ?? '')}
+        </div>
+        <div className="space-y-2">
+          <Input type="file" accept="image/*" className="max-w-xs cursor-pointer" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <div className="flex items-center gap-2">
+            <Button type="button" disabled={!file || upload.isPending} onClick={() => file && upload.mutate(file, { onSuccess: () => setFile(null) })}>
+              {t('selfservice.photo_upload')}
+            </Button>
+            {upload.isSuccess && !file && <span className="text-muted-foreground text-xs">{t('selfservice.photo_done')}</span>}
+            {upload.isError && <span className="text-destructive text-xs">{t('selfservice.error')}</span>}
+          </div>
+          <p className="text-muted-foreground text-xs">{t('selfservice.photo_hint')}</p>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 export function SelfServicePage() {
   const { t } = useTranslation()
   const { data: changes = [] } = useProfileChanges()
@@ -23,18 +75,20 @@ export function SelfServicePage() {
   const act = useActProfileChange()
   const canApprove = useCan('employee.update')
 
-  const [form, setForm] = useState({ phone: '', email: '', address: '' })
+  const [form, setForm] = useState({ ...EMPTY_FORM })
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const payload = Object.fromEntries(Object.entries(form).filter(([, v]) => v.trim() !== ''))
     if (Object.keys(payload).length === 0) return
-    submit.mutate(payload, { onSuccess: () => setForm({ phone: '', email: '', address: '' }) })
+    submit.mutate(payload, { onSuccess: () => setForm({ ...EMPTY_FORM }) })
   }
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold tracking-tight">{t('selfservice.title')}</h1>
+
+      <ProfilePhotoCard />
 
       <Card>
         <CardHeader>
@@ -45,16 +99,22 @@ export function SelfServicePage() {
           <form className="flex flex-wrap items-end gap-3" onSubmit={onSubmit}>
             <div className="space-y-1">
               <Label htmlFor="phone">{t('selfservice.phone')}</Label>
-              <Input id="phone" className="w-44" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              <Input id="phone" className="w-full sm:w-44" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="email">{t('selfservice.email')}</Label>
-              <Input id="email" type="email" className="w-56" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <Input id="email" type="email" className="w-full sm:w-56" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="address">{t('selfservice.address')}</Label>
-              <Input id="address" className="w-72" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+              <Input id="address" className="w-full sm:w-72" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
             </div>
+            {SOCIAL_FIELDS.map((k) => (
+              <div key={k} className="space-y-1">
+                <Label htmlFor={`ss-${k}`}>{t(`selfservice.${k}`)}</Label>
+                <Input id={`ss-${k}`} className="w-full sm:w-48" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+              </div>
+            ))}
             <Button type="submit" disabled={submit.isPending}>
               {t('selfservice.submit')}
             </Button>
@@ -63,7 +123,7 @@ export function SelfServicePage() {
         </CardContent>
       </Card>
 
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

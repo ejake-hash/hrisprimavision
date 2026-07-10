@@ -67,7 +67,7 @@ function WarehousesSection({ canManage }: { canManage: boolean }) {
             <Button type="submit" disabled={create.isPending}>{t('wh.add')}</Button>
           </form>
         )}
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -138,7 +138,7 @@ function CategoriesSection({ canManage }: { canManage: boolean }) {
             <Button type="submit" disabled={create.isPending}>{t('wh.add')}</Button>
           </form>
         )}
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -241,7 +241,7 @@ function ItemsSection({ canManage }: { canManage: boolean }) {
             <Button type="submit" disabled={create.isPending}>{t('wh.add')}</Button>
           </form>
         )}
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -328,7 +328,7 @@ function SuppliersSection({ canManage }: { canManage: boolean }) {
             <Button type="submit" disabled={create.isPending}>{t('wh.add')}</Button>
           </form>
         )}
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>

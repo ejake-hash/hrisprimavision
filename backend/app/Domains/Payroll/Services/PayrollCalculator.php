@@ -2,13 +2,20 @@
 
 namespace App\Domains\Payroll\Services;
 
+use App\Domains\Attendance\Models\AttendanceRecord;
+use App\Domains\Attendance\Models\OvertimeRequest;
+use App\Domains\Attendance\Services\OvertimeService;
 use App\Domains\Core\Models\Employee;
 use App\Domains\Leave\Models\LeaveRequest;
 use App\Domains\Leave\Services\LeaveService;
+use App\Domains\Payroll\Models\EmployeeLoan;
 use App\Domains\Payroll\Models\EmployeeSalaryComponent;
-use App\Domains\Payroll\Models\Payslip;
+use App\Domains\Payroll\Models\PayrollAdjustment;
 use App\Domains\Payroll\Models\PayrollRun;
+use App\Domains\Payroll\Models\Payslip;
 use App\Domains\Payroll\Support\PtkpCategory;
+use App\Domains\Reimbursement\Models\ReimbursementRequest;
+use App\Domains\Tenancy\Support\Settings;
 use Carbon\CarbonImmutable;
 
 /**
@@ -27,6 +34,8 @@ class PayrollCalculator
     public function __construct(
         private readonly PayrollParameterResolver $params,
         private readonly LeaveService $leave,
+        private readonly Settings $settings,
+        private readonly OvertimeService $overtime,
     ) {}
 
     public function calculate(Employee $employee, PayrollRun $run): array
@@ -67,7 +76,7 @@ class PayrollCalculator
 
         // Loan/kasbon installments (FR-PAY-9). Balance is not mutated here — recalculation stays
         // idempotent; the decrement happens when the run is approved (PayrollRunService::finalizeLoans).
-        foreach (\App\Domains\Payroll\Models\EmployeeLoan::where('employee_id', $employee->id)
+        foreach (EmployeeLoan::where('employee_id', $employee->id)
             ->dueIn($run->period_year, $run->period_month)->get() as $loan) {
             $installment = $loan->currentInstallment();
             if ($installment > 0) {
@@ -76,22 +85,44 @@ class PayrollCalculator
             }
         }
 
-        // Overtime pay (§6.7 PP 35/2021): approved overtime in this period, paid at upah/173 × the
-        // pay-weighted units. Overtime is taxable but is NOT part of the BPJS wage base.
-        $overtimeUnits = (float) \App\Domains\Attendance\Models\OvertimeRequest::where('employee_id', $employee->id)
+        // Overtime pay (§6.7): approved overtime dated in this period. Each request pays per its
+        // category basis (config: overtime.categories) — PP35 pays upah/divisor × pay-weighted
+        // units; per_minute/per_hour/per_day pay by configured rate. Divisor is configurable
+        // (statutory 173). Overtime is taxable per category, and is NOT part of the BPJS wage base.
+        $overtimeRequests = OvertimeRequest::where('employee_id', $employee->id)
             ->where('status', 'approved')
             ->whereBetween('work_date', [$run->periodStart()->toDateString(), $run->periodEnd()->toDateString()])
-            ->sum('multiplier_units');
-        if ($overtimeUnits > 0 && $bpjsBase > 0) {
-            $overtimePay = round($bpjsBase / 173 * $overtimeUnits, 2);
-            $grossEarnings += $overtimePay;
-            $taxableEarnings += $overtimePay;
-            $lines[] = $this->line('earning', 'OVERTIME', 'Upah Lembur', $overtimePay, ['units' => $overtimeUnits]);
+            ->get();
+        if ($overtimeRequests->isNotEmpty()) {
+            $divisor = (int) $this->settings->get('overtime.hours_divisor') ?: 173;
+            $hourlyRate = $bpjsBase > 0 ? $bpjsBase / $divisor : 0.0;
+            $otWorkingDays = $this->leave->workingDays($run->periodStart(), $run->periodEnd());
+            $otDailyRate = $otWorkingDays > 0 ? $grossEarnings / $otWorkingDays : 0.0;
+
+            $overtimePay = 0.0;
+            $overtimeTaxable = 0.0;
+            foreach ($overtimeRequests as $ot) {
+                $pay = $this->overtime->payFor($ot, $hourlyRate, $otDailyRate);
+                if ($pay <= 0) {
+                    continue;
+                }
+                $overtimePay += $pay;
+                if ($this->overtime->isTaxable($ot)) {
+                    $overtimeTaxable += $pay;
+                }
+            }
+
+            if ($overtimePay > 0) {
+                $overtimePay = round($overtimePay, 2);
+                $grossEarnings += $overtimePay;
+                $taxableEarnings += round($overtimeTaxable, 2);
+                $lines[] = $this->line('earning', 'OVERTIME', 'Upah Lembur', $overtimePay, ['count' => $overtimeRequests->count()]);
+            }
         }
 
         // Reimbursement pay-out via payroll (FR-RB-4): approved, payroll-routed claims dated in this
         // period. Non-taxable by default; taxable per category. Marked paid on run approval.
-        $reimbursements = \App\Domains\Reimbursement\Models\ReimbursementRequest::where('employee_id', $employee->id)
+        $reimbursements = ReimbursementRequest::where('employee_id', $employee->id)
             ->where('status', 'approved')
             ->where('pay_via_payroll', true)
             ->whereDate('expense_date', '>=', $run->periodStart()->toDateString())
@@ -120,11 +151,54 @@ class PayrollCalculator
             }
         }
 
+        // Attendance-driven deductions (configurable, off by default): unexcused-absence (ALPA)
+        // days and lateness minutes recorded in this period cut pay. Toggle via tenant settings
+        // payroll.deduct_alpa / payroll.deduct_late; rates default to the pro-rata daily rate and
+        // per-minute daily rate, each overridable to a fixed nominal. Placed after unpaid leave so
+        // the daily rate uses the same pre-adjustment gross basis.
+        if ($this->settings->get('payroll.deduct_alpa') || $this->settings->get('payroll.deduct_late')) {
+            $workingDays = $this->leave->workingDays($run->periodStart(), $run->periodEnd());
+            $dailyRate = $workingDays > 0 ? $grossEarnings / $workingDays : 0.0;
+
+            $records = AttendanceRecord::where('employee_id', $employee->id)
+                ->whereBetween('work_date', [$run->periodStart()->toDateString(), $run->periodEnd()->toDateString()])
+                ->get(['status', 'late_minutes']);
+
+            if ($this->settings->get('payroll.deduct_alpa')) {
+                $alpaDays = $records->whereIn('status', (array) $this->settings->get('payroll.alpa_statuses'))->count();
+                if ($alpaDays > 0) {
+                    $perDay = $this->settings->get('payroll.alpa_deduction_per_day');
+                    $perDay = $perDay !== null ? (float) $perDay : $dailyRate;
+                    $deduction = round($perDay * $alpaDays, 2);
+                    if ($deduction > 0) {
+                        $otherDeductions += $deduction;
+                        $lines[] = $this->line('deduction', 'ALPA', "Potongan Absen/ALPA ({$alpaDays} hari)", $deduction, ['alpa_days' => $alpaDays]);
+                    }
+                }
+            }
+
+            if ($this->settings->get('payroll.deduct_late')) {
+                $lateMinutes = (int) $records->sum('late_minutes');
+                if ($lateMinutes > 0) {
+                    $perMinute = $this->settings->get('payroll.late_deduction_per_minute');
+                    if ($perMinute === null) {
+                        $minutesPerDay = (int) $this->settings->get('payroll.minutes_per_workday') ?: 480;
+                        $perMinute = $minutesPerDay > 0 ? $dailyRate / $minutesPerDay : 0.0;
+                    }
+                    $deduction = round((float) $perMinute * $lateMinutes, 2);
+                    if ($deduction > 0) {
+                        $otherDeductions += $deduction;
+                        $lines[] = $this->line('deduction', 'LATE', "Potongan Keterlambatan ({$lateMinutes} menit)", $deduction, ['late_minutes' => $lateMinutes]);
+                    }
+                }
+            }
+        }
+
         // Payroll adjustments — rapel/retro/koreksi (FR-PAY-11): pending adjustments targeting this
         // (year, month). Earnings add to gross (and to PPh bruto if taxable); deductions reduce net.
         // Placed after unpaid leave so an adjustment earning does not inflate the unpaid daily rate.
         // Marked 'applied' on run approval (see PayrollRunService::approve).
-        $adjustments = \App\Domains\Payroll\Models\PayrollAdjustment::where('employee_id', $employee->id)
+        $adjustments = PayrollAdjustment::where('employee_id', $employee->id)
             ->where('status', 'pending')
             ->where('period_year', $run->period_year)
             ->where('period_month', $run->period_month)

@@ -3,6 +3,7 @@
 namespace App\Domains\Ess\Http\Controllers;
 
 use App\Domains\Attendance\Models\OvertimeRequest;
+use App\Domains\Attendance\Models\RosterPeriod;
 use App\Domains\Leave\Models\LeaveRequest;
 use App\Domains\Reimbursement\Models\ReimbursementRequest;
 use App\Http\Controllers\Controller;
@@ -51,6 +52,22 @@ class ApprovalInboxController extends Controller
             );
         }
 
+        if ($user->can('roster.approve')) {
+            $items = $items->concat(
+                RosterPeriod::with('department:id,name')->withCount('assignments')
+                    ->where('status', RosterPeriod::SUBMITTED)->orderByDesc('id')->get()
+                    ->map(fn (RosterPeriod $p) => [
+                        'module' => 'roster',
+                        'id' => $p->id,
+                        'employee' => null,
+                        'summary' => 'Jadwal shift '.($p->department?->name ?? 'Departemen').' — '
+                            .$this->monthLabel($p).' ('.$p->assignments_count.' entri)',
+                        'created_at' => $p->submitted_at?->toIso8601String() ?? $p->created_at?->toIso8601String(),
+                        'endpoint' => "/attendance/roster-periods/{$p->id}",
+                    ])
+            );
+        }
+
         if ($user->can('reimbursement.approve')) {
             $items = $items->concat(
                 ReimbursementRequest::with(['employee:id,employee_number,full_name', 'category:id,code,name'])
@@ -79,5 +96,12 @@ class ApprovalInboxController extends Controller
             'employee_number' => $employee->employee_number,
             'full_name' => $employee->full_name,
         ] : null;
+    }
+
+    private function monthLabel(RosterPeriod $period): string
+    {
+        $names = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        return ($names[$period->month] ?? $period->month)." {$period->year}";
     }
 }

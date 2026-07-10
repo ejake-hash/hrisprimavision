@@ -20,6 +20,8 @@ class OvertimeRequest extends Model
         return [
             'work_date' => 'date',
             'hours' => 'decimal:2',
+            'minutes' => 'integer',
+            'quantity' => 'decimal:2',
             'multiplier_units' => 'decimal:3',
             'holiday' => 'boolean',
             'acted_at' => 'datetime',

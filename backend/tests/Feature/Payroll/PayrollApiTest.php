@@ -106,32 +106,26 @@ class PayrollApiTest extends TestCase
 
     public function test_multi_step_approval_chain(): void
     {
-        // Prepare a calculated run as admin — this seeds the HR→Finance→Owner chain.
+        // Prepare a calculated run as admin — this seeds the Keuangan→Keuangan→Direktur chain.
         Sanctum::actingAs($this->newUser($this->tenant, 'company_admin'));
         $runId = $this->postJson('/api/v1/payroll/runs', ['period_year' => 2026, 'period_month' => 8])->json('data.id');
         $this->postJson("/api/v1/payroll/runs/{$runId}/calculate")->assertStatus(202);
 
         $steps = $this->getJson("/api/v1/payroll/runs/{$runId}/approvals")->assertOk()->json('data');
         $this->assertCount(3, $steps);
-        $this->assertSame(['HR', 'Finance', 'Owner'], array_column($steps, 'stage'));
+        $this->assertSame(['Keuangan', 'Keuangan', 'Direktur'], array_column($steps, 'stage'));
 
-        // Finance cannot jump to their step before HR approves (sequential gate → 422).
+        // Finance cannot jump to step 2 (approve) before step 1 (run) is done (sequential gate → 422).
         Sanctum::actingAs($this->newUser($this->tenant, 'finance'));
-        $financeStep = collect($steps)->firstWhere('stage', 'Finance');
-        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$financeStep['id']}", ['decision' => 'approved'])
+        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$steps[1]['id']}", ['decision' => 'approved'])
             ->assertStatus(422);
 
-        // HR (payroll.run) approves step 1, then Finance step 2, then Owner step 3 → run approved.
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
-        $hrStep = collect($steps)->firstWhere('stage', 'HR');
-        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$hrStep['id']}", ['decision' => 'approved'])->assertOk();
+        // Finance runs step 1 (payroll.run) then approves step 2 (payroll.approve); Direktur locks step 3.
+        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$steps[0]['id']}", ['decision' => 'approved'])->assertOk();
+        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$steps[1]['id']}", ['decision' => 'approved'])->assertOk();
 
-        Sanctum::actingAs($this->newUser($this->tenant, 'finance'));
-        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$financeStep['id']}", ['decision' => 'approved'])->assertOk();
-
-        Sanctum::actingAs($this->newUser($this->tenant, 'company_admin')); // Owner step needs payroll.lock
-        $ownerStep = collect($steps)->firstWhere('stage', 'Owner');
-        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$ownerStep['id']}", ['decision' => 'approved'])->assertOk();
+        Sanctum::actingAs($this->newUser($this->tenant, 'company_admin')); // Direktur step needs payroll.lock
+        $this->postJson("/api/v1/payroll/runs/{$runId}/approvals/{$steps[2]['id']}", ['decision' => 'approved'])->assertOk();
 
         $this->getJson("/api/v1/payroll/runs/{$runId}")->assertJsonPath('data.status', 'approved');
     }

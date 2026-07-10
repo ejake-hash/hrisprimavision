@@ -9,6 +9,7 @@ const MODULE_VARIANT: Record<InboxItem['module'], React.ComponentProps<typeof Ba
   leave: 'info',
   overtime: 'default',
   reimbursement: 'success',
+  roster: 'warning',
 }
 
 export function ApprovalsInboxPage() {

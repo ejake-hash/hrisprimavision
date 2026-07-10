@@ -44,7 +44,7 @@ class PayrollReportTest extends TestCase
 
     public function test_sipp_recap_reflects_bpjs_contributions(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'finance'));
 
         $this->getJson("/api/v1/payroll/runs/{$this->runId}/reports/sipp")
             ->assertOk()
@@ -69,7 +69,7 @@ class PayrollReportTest extends TestCase
 
     public function test_csv_export(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'finance'));
 
         $response = $this->get("/api/v1/payroll/runs/{$this->runId}/reports/pph21?format=csv");
         $response->assertOk();

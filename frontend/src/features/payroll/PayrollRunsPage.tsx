@@ -114,7 +114,7 @@ export function PayrollRunsPage() {
 
       {isError && <p className="text-destructive text-sm">{t('payroll.load_error')}</p>}
 
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

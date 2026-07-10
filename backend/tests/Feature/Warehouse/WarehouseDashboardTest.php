@@ -61,7 +61,7 @@ class WarehouseDashboardTest extends TestCase
 
     public function test_overview_reports_value_and_low_stock(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $res = $this->getJson('/api/v1/warehouse/dashboard')->assertOk();
 
@@ -77,7 +77,7 @@ class WarehouseDashboardTest extends TestCase
 
     public function test_mutations_report_sums_by_type(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $this->getJson('/api/v1/warehouse/mutations')->assertOk()
             ->assertJsonPath('by_type.in.quantity', 10)

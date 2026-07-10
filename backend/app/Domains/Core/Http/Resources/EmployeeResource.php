@@ -15,7 +15,9 @@ class EmployeeResource extends JsonResource
         return [
             'id' => $this->id,
             'employee_number' => $this->employee_number,
+            'fingerprint_id' => $this->fingerprint_id,
             'full_name' => $this->full_name,
+            'photo_url' => $this->photoUrl(),
             'email' => $this->email,
             'phone' => $this->phone,
             'gender' => $this->gender,
@@ -41,6 +43,7 @@ class EmployeeResource extends JsonResource
             'join_date' => $this->join_date?->toDateString(),
             'employment_status' => $this->employment_status,
             'status' => $this->status,
+            'custom_fields' => $this->custom_fields,
             'nik' => $this->when($sensitive, fn () => $this->nik),
             'npwp' => $this->when($sensitive, fn () => $this->npwp),
         ];

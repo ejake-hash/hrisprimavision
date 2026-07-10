@@ -38,6 +38,7 @@ Route::prefix('auth')->group(function () {
 // Authenticated domain routes (per-domain files under app/Domains/*/Http/routes.php).
 Route::middleware(['auth:sanctum', 'tenant', 'throttle:api'])->group(function () {
     require __DIR__.'/../app/Domains/Identity/Http/routes.php';
+    require __DIR__.'/../app/Domains/Tenancy/Http/routes.php';
     require __DIR__.'/../app/Domains/Core/Http/routes.php';
     require __DIR__.'/../app/Domains/Payroll/Http/routes.php';
     require __DIR__.'/../app/Domains/Leave/Http/routes.php';

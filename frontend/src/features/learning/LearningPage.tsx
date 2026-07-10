@@ -40,7 +40,7 @@ export function LearningPage() {
             >
               <div className="space-y-1">
                 <Label>{t('learning.course_title')}</Label>
-                <Input className="w-64" value={course.title} onChange={(e) => setCourse({ ...course, title: e.target.value })} />
+                <Input className="w-full sm:w-64" value={course.title} onChange={(e) => setCourse({ ...course, title: e.target.value })} />
               </div>
               <label className="flex items-center gap-1 text-sm">
                 <input type="checkbox" checked={course.is_mandatory} onChange={(e) => setCourse({ ...course, is_mandatory: e.target.checked })} />

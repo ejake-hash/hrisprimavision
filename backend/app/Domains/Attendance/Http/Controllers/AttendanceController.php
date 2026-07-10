@@ -25,6 +25,31 @@ class AttendanceController extends Controller
         return $this->clock($request, fn (int $empId) => $this->attendance->clockOut($empId));
     }
 
+    public function mark(Request $request): AttendanceRecordResource
+    {
+        abort_unless($request->user()->can('attendance.correct'), 403);
+
+        $data = $request->validate([
+            'employee_id' => ['required', 'integer'],
+            'work_date' => ['required', 'date'],
+            'status' => ['required', 'string', 'max:24'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $record = $this->attendance->mark(
+                (int) $data['employee_id'],
+                $data['work_date'],
+                $data['status'],
+                $data['note'] ?? null,
+            );
+        } catch (\RuntimeException $e) {
+            abort(422, $e->getMessage());
+        }
+
+        return new AttendanceRecordResource($record);
+    }
+
     public function index(Request $request): AnonymousResourceCollection
     {
         $user = $request->user();

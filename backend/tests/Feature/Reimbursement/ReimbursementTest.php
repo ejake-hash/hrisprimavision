@@ -5,7 +5,6 @@ namespace Tests\Feature\Reimbursement;
 use App\Domains\Core\Models\Employee;
 use App\Domains\Payroll\Models\EmployeeSalaryComponent;
 use App\Domains\Payroll\Models\Payslip;
-use App\Domains\Payroll\Models\PayslipLine;
 use App\Domains\Payroll\Models\SalaryComponent;
 use App\Domains\Payroll\Services\PayrollRunService;
 use App\Domains\Reimbursement\Models\ReimbursementCategory;
@@ -87,7 +86,7 @@ class ReimbursementTest extends TestCase
             'expense_date' => '2026-07-10', 'amount' => 300_000,
         ])->assertStatus(201)->json('data.id');
 
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin')); // has reimbursement.approve
+        Sanctum::actingAs($this->newUser($this->tenant, 'finance')); // has reimbursement.approve
         $this->postJson("/api/v1/reimbursement/requests/{$id}/approve")
             ->assertOk()->assertJsonPath('data.status', 'approved');
     }

@@ -7,12 +7,14 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Creates the standard tenant-scoped roles (with their permission assignments)
- * for one tenant. Call this whenever a tenant is provisioned.
+ * Creates the standard tenant-scoped roles for one tenant. Permissions::ROLES are the
+ * DEFAULTS applied when a role is first created. Existing roles are NOT re-synced (so
+ * per-tenant edits made via the Role module survive), unless $force is passed — which
+ * resets every default role back to the catalog. Custom roles are always left untouched.
  */
 class ProvisionTenantRoles
 {
-    public function __invoke(int $tenantId): void
+    public function __invoke(int $tenantId, bool $force = false): void
     {
         $registrar = app(PermissionRegistrar::class);
         $registrar->setPermissionsTeamId($tenantId);
@@ -20,8 +22,11 @@ class ProvisionTenantRoles
 
         foreach (Permissions::ROLES as $role => $permissions) {
             $roleModel = Role::findOrCreate($role, 'web');
-            $assign = $permissions === ['*'] ? Permissions::ALL : $permissions;
-            $roleModel->syncPermissions($assign);
+
+            if ($roleModel->wasRecentlyCreated || $force) {
+                $assign = $permissions === ['*'] ? Permissions::ALL : $permissions;
+                $roleModel->syncPermissions($assign);
+            }
         }
     }
 }

@@ -4,14 +4,16 @@ namespace App\Domains\Core\Models;
 
 use App\Domains\Tenancy\Concerns\BelongsToTenant;
 use App\Domains\Tenancy\Models\CompanyBranch;
+use App\Models\User;
 use Database\Factories\Core\EmployeeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Employee extends Model
 {
@@ -25,6 +27,7 @@ class Employee extends Model
             // Sensitive PII encrypted at rest (AES-256-GCM via APP_KEY).
             'nik' => 'encrypted',
             'npwp' => 'encrypted',
+            'custom_fields' => 'array',
             'birth_date' => 'date',
             'join_date' => 'date',
             'resign_date' => 'date',
@@ -47,6 +50,18 @@ class Employee extends Model
     public static function blindIndex(string $value): string
     {
         return hash_hmac('sha256', $value, (string) config('app.key'));
+    }
+
+    /** Absolute URL to the profile photo, or null. Pass-through for values already absolute. */
+    public function photoUrl(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return Str::startsWith($this->photo_path, ['http://', 'https://'])
+            ? $this->photo_path
+            : Storage::disk('public')->url($this->photo_path);
     }
 
     /** The login account linked to this employee, if any. */

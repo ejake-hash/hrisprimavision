@@ -24,9 +24,9 @@ class WarehouseMasterTest extends TestCase
         $this->forTenant($this->tenant->id);
     }
 
-    public function test_hr_admin_can_create_a_warehouse(): void
+    public function test_ga_can_create_a_warehouse(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $this->postJson('/api/v1/warehouse/warehouses', [
             'code' => 'WH-01',
@@ -43,9 +43,9 @@ class WarehouseMasterTest extends TestCase
         ]);
     }
 
-    public function test_hr_admin_can_create_category_then_item_referencing_it(): void
+    public function test_ga_can_create_category_then_item_referencing_it(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $categoryId = $this->postJson('/api/v1/warehouse/categories', [
             'code' => 'CAT-01',
@@ -82,7 +82,7 @@ class WarehouseMasterTest extends TestCase
         ]);
 
         $tenantB = $this->newTenant();
-        Sanctum::actingAs($this->newUser($tenantB, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($tenantB, 'ga'));
 
         // Tenant B's admin cannot resolve tenant A's warehouse (RLS → 404).
         $this->getJson("/api/v1/warehouse/warehouses/{$warehouse->id}")->assertNotFound();

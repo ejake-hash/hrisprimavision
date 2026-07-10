@@ -142,10 +142,11 @@ export function AppLayout() {
         </header>
 
         <main className="flex flex-1 flex-col overflow-y-auto p-4 pb-20 sm:p-6 lg:pb-6">
-          <div className="flex-1">
-            <Outlet />
-          </div>
-          <footer className="text-muted-foreground/60 mt-8 flex items-center justify-center gap-2 pt-4 text-[11px]">
+          <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col">
+            <div className="flex-1">
+              <Outlet />
+            </div>
+            <footer className="text-muted-foreground/60 mt-8 flex items-center justify-center gap-2 pt-4 text-[11px]">
             <span>Powered by</span>
             <img
               src="/brand/KSN_Logo.png"
@@ -157,7 +158,8 @@ export function AppLayout() {
               alt="Karya Sistem Nusantara"
               className="hidden h-4 w-auto opacity-70 dark:block"
             />
-          </footer>
+            </footer>
+          </div>
         </main>
       </div>
 

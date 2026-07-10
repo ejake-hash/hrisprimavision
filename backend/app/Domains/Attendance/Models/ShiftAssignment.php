@@ -4,6 +4,7 @@ namespace App\Domains\Attendance\Models;
 
 use App\Domains\Core\Models\Employee;
 use App\Domains\Tenancy\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,5 +28,23 @@ class ShiftAssignment extends Model
     public function shift(): BelongsTo
     {
         return $this->belongsTo(Shift::class);
+    }
+
+    public function rosterPeriod(): BelongsTo
+    {
+        return $this->belongsTo(RosterPeriod::class);
+    }
+
+    /**
+     * Only assignments that actually govern attendance/payroll: a direct/legacy
+     * assignment (no period) or one whose proposal period has been approved.
+     * Draft/submitted/rejected proposals are excluded so they never affect live data.
+     */
+    public function scopeEffective(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereNull('roster_period_id')
+                ->orWhereHas('rosterPeriod', fn (Builder $p) => $p->where('status', RosterPeriod::APPROVED));
+        });
     }
 }

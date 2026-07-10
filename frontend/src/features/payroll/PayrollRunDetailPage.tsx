@@ -86,10 +86,10 @@ export function PayrollRunDetailPage() {
   const slips = data?.data ?? []
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold tracking-tight">{t('payroll.payslips_title')}</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {canSipp && (
             <Button variant="outline" size="sm" onClick={() => downloadReportCsv(id, 'sipp', `sipp-${id}.csv`)}>
               {t('payroll.export_sipp')}
@@ -115,7 +115,7 @@ export function PayrollRunDetailPage() {
 
       {isError && <p className="text-destructive text-sm">{t('payroll.load_error')}</p>}
 
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

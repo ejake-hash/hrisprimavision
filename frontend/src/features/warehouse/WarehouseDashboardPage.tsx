@@ -62,7 +62,7 @@ export function WarehouseDashboardPage() {
             <Card>
               <CardHeader><CardTitle className="text-base">{t('wh.low_stock')}</CardTitle></CardHeader>
               <CardContent>
-                <div className="rounded-md border">
+                <div className="rounded-md border overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -95,7 +95,7 @@ export function WarehouseDashboardPage() {
             <Card>
               <CardHeader><CardTitle className="text-base">{t('wh.top_value')}</CardTitle></CardHeader>
               <CardContent>
-                <div className="rounded-md border">
+                <div className="rounded-md border overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -145,7 +145,7 @@ export function WarehouseDashboardPage() {
 
                 <div>
                   <p className="mb-2 text-sm font-semibold">{t('wh.recent_movements')}</p>
-                  <div className="rounded-md border">
+                  <div className="rounded-md border overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>

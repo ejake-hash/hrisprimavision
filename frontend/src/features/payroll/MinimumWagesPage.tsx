@@ -13,7 +13,7 @@ export function MinimumWagesPage() {
   const { data: rows = [], isLoading } = useMinimumWages(year)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold tracking-tight">{t('umw.title')}</h1>
 
       <div className="flex items-end gap-3">
@@ -29,7 +29,7 @@ export function MinimumWagesPage() {
         </div>
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

@@ -4,7 +4,6 @@ namespace Tests\Feature\Warehouse;
 
 use App\Domains\Tenancy\Models\Tenant;
 use App\Domains\Warehouse\Models\Item;
-use App\Domains\Warehouse\Models\PurchaseOrder;
 use App\Domains\Warehouse\Models\StockLevel;
 use App\Domains\Warehouse\Models\Supplier;
 use App\Domains\Warehouse\Models\Warehouse;
@@ -53,7 +52,7 @@ class PurchaseOrderTest extends TestCase
 
     public function test_full_lifecycle_create_submit_approve_receive_moves_stock(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $poId = $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload())
             ->assertStatus(201)
@@ -89,7 +88,7 @@ class PurchaseOrderTest extends TestCase
 
     public function test_partial_receipt_marks_partially_received_then_received(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $poId = $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload(10))->json('data.id');
         $lineId = $this->getJson("/api/v1/warehouse/purchase-orders/{$poId}")->json('data.lines.0.id');
@@ -111,7 +110,7 @@ class PurchaseOrderTest extends TestCase
 
     public function test_over_receipt_is_rejected(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $poId = $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload(5))->json('data.id');
         $lineId = $this->getJson("/api/v1/warehouse/purchase-orders/{$poId}")->json('data.lines.0.id');
@@ -125,7 +124,7 @@ class PurchaseOrderTest extends TestCase
 
     public function test_cannot_receive_before_approval(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $poId = $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload())->json('data.id');
         $lineId = $this->getJson("/api/v1/warehouse/purchase-orders/{$poId}")->json('data.lines.0.id');
@@ -142,7 +141,7 @@ class PurchaseOrderTest extends TestCase
         Sanctum::actingAs($this->newUser($this->tenant, 'employee'));
         $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload())->assertForbidden();
 
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
         $poId = $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload())->json('data.id');
         $this->postJson("/api/v1/warehouse/purchase-orders/{$poId}/submit");
 
@@ -152,7 +151,7 @@ class PurchaseOrderTest extends TestCase
 
     public function test_draft_only_editing_and_deletion(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         $poId = $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload())->json('data.id');
 
@@ -169,11 +168,11 @@ class PurchaseOrderTest extends TestCase
 
     public function test_purchase_orders_are_isolated_across_tenants(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
         $poId = $this->postJson('/api/v1/warehouse/purchase-orders', $this->poPayload())->json('data.id');
 
         $tenantB = $this->newTenant();
-        Sanctum::actingAs($this->newUser($tenantB, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($tenantB, 'ga'));
 
         $this->getJson("/api/v1/warehouse/purchase-orders/{$poId}")->assertNotFound();
     }

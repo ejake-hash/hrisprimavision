@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import {
   BarChart3,
   Boxes,
+  Building2,
   Calculator,
   CalendarCheck,
   CalendarClock,
@@ -22,6 +23,8 @@ import {
   Receipt,
   Scale,
   ScrollText,
+  Settings2,
+  ShieldCheck,
   Shuffle,
   SlidersHorizontal,
   Target,
@@ -55,7 +58,6 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: 'nav.group_people',
     items: [
       { to: '/employees', labelKey: 'nav.employees', icon: Users, permission: 'employee.view' },
-      { to: '/employees/accounts', labelKey: 'nav.accounts', icon: KeyRound, permission: 'user.manage' },
       { to: '/lifecycle', labelKey: 'nav.lifecycle', icon: Shuffle, permission: 'employee.update' },
       { to: '/directory', labelKey: 'nav.directory', icon: Contact },
     ],
@@ -112,7 +114,7 @@ export const NAV_GROUPS: NavGroup[] = [
         to: '/approvals',
         labelKey: 'nav.approvals',
         icon: Inbox,
-        permission: ['leave.approve', 'overtime.approve', 'reimbursement.approve'],
+        permission: ['leave.approve', 'overtime.approve', 'reimbursement.approve', 'roster.approve'],
       },
     ],
   },
@@ -149,6 +151,15 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/self-service', labelKey: 'nav.self_service', icon: IdCard },
       { to: '/my-payslips', labelKey: 'nav.my_payslips', icon: ScrollText },
+    ],
+  },
+  {
+    labelKey: 'nav.group_settings',
+    items: [
+      { to: '/settings/org', labelKey: 'nav.org', icon: Building2, permission: 'master.manage' },
+      { to: '/settings/rules', labelKey: 'nav.settings_rules', icon: Settings2, permission: 'company.configure' },
+      { to: '/employees/accounts', labelKey: 'nav.accounts', icon: KeyRound, permission: 'user.manage' },
+      { to: '/settings/roles', labelKey: 'nav.roles', icon: ShieldCheck, permission: 'role.manage' },
     ],
   },
 ]

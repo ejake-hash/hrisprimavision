@@ -59,6 +59,42 @@ class ProfileChangeTest extends TestCase
         $this->assertSame('1111222233334444', $employee->nik); // unchanged
     }
 
+    public function test_approval_merges_custom_fields_into_bag(): void
+    {
+        $employee = Employee::factory()->create(['custom_fields' => ['fingerprint_note' => 'keep me']]);
+
+        $pcr = app(ProfileChangeService::class)->request($employee->id, [
+            'almamater' => 'Universitas Indonesia',
+            'instagram' => '@budi',
+            'nickname' => 'ignore me', // not whitelisted → dropped
+        ], userId: 1);
+
+        $this->assertSame(['almamater' => 'Universitas Indonesia', 'instagram' => '@budi'], $pcr->changes);
+
+        app(ProfileChangeService::class)->approve($pcr->fresh(), userId: 1);
+
+        $employee->refresh();
+        $this->assertSame('keep me', $employee->custom_fields['fingerprint_note']); // preserved
+        $this->assertSame('Universitas Indonesia', $employee->custom_fields['almamater']);
+        $this->assertSame('@budi', $employee->custom_fields['instagram']);
+    }
+
+    public function test_directory_exposes_almamater_and_socials(): void
+    {
+        $employee = Employee::factory()->create([
+            'status' => 'active',
+            'custom_fields' => ['almamater' => 'ITB', 'instagram' => '@budi', 'secret' => 'hidden'],
+        ]);
+        $staff = $this->staffFor($employee);
+
+        Sanctum::actingAs($staff);
+        $entry = collect($this->getJson('/api/v1/ess/directory')->assertOk()->json('data'))
+            ->firstWhere('id', $employee->id);
+
+        $this->assertSame('ITB', $entry['almamater']);
+        $this->assertSame(['instagram' => '@budi'], $entry['social']); // only whitelisted socials, never `secret`
+    }
+
     public function test_employee_submits_and_hr_approves_via_api(): void
     {
         $employee = Employee::factory()->create(['address' => 'Alamat lama']);

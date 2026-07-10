@@ -47,7 +47,7 @@ export function StaffHomePage() {
   const greeting = now.getHours() < 11 ? t('staff.morning') : now.getHours() < 15 ? t('staff.afternoon') : now.getHours() < 18 ? t('staff.evening') : t('staff.night')
 
   return (
-    <div className="mx-auto max-w-md space-y-4 pb-8">
+    <div className="mx-auto max-w-md space-y-6 pb-8">
       <div>
         <p className="text-muted-foreground text-sm">{greeting},</p>
         <h1 className="text-2xl font-bold tracking-tight">{user?.name}</h1>

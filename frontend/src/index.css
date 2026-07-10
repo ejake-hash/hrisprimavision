@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* PrimaVision identity — "putih awan + biru muda" (cloud white + light blue). */
+/* Rekam Absen identity — "putih awan + biru muda" (cloud white + light blue). */
 :root {
   --radius: 0.625rem;
 

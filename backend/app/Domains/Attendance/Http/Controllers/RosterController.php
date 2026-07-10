@@ -26,6 +26,7 @@ class RosterController extends Controller
         ]);
 
         $query = ShiftAssignment::with(['shift:id,name,code,start_time,end_time', 'employee:id,employee_number,full_name'])
+            ->effective()
             ->whereBetween('work_date', [$data['from'], $data['to']]);
 
         // Non-team viewers only see their own roster.

@@ -59,7 +59,7 @@ export function AttendancePage() {
           <CardHeader>
             <CardTitle className="text-base">{t('attendance.clock')}</CardTitle>
           </CardHeader>
-          <CardContent className="flex gap-3">
+          <CardContent className="flex flex-wrap gap-3">
             <Button disabled={clock.isPending} onClick={() => clock.mutate('clock-in')}>
               {t('attendance.clock_in')}
             </Button>
@@ -75,7 +75,7 @@ export function AttendancePage() {
         <CardHeader>
           <CardTitle className="text-base">{t('attendance.records')}</CardTitle>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="p-0 overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -145,7 +145,7 @@ export function AttendancePage() {
             </form>
           )}
 
-          <div className="rounded-md border">
+          <div className="rounded-md border overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>

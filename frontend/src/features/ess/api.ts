@@ -12,7 +12,7 @@ export type Notification = {
 }
 
 export type InboxItem = {
-  module: 'leave' | 'overtime' | 'reimbursement'
+  module: 'leave' | 'overtime' | 'reimbursement' | 'roster'
   id: number
   employee: { id: number; employee_number: string; full_name: string } | null
   summary: string
@@ -87,11 +87,33 @@ export function useProfileChanges() {
 export function useSubmitProfileChange() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (payload: { phone?: string; email?: string; address?: string }) => {
+    mutationFn: async (payload: Record<string, string>) => {
       const { data } = await api.post<{ data: ProfileChange }>('/ess/profile-changes', payload)
       return data.data
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ess-profile-changes'] }),
+  })
+}
+
+export function useMyProfilePhoto() {
+  return useQuery({
+    queryKey: ['ess-profile-photo'],
+    queryFn: async () => {
+      const { data } = await api.get<{ data: { full_name: string; photo_url: string | null } }>('/ess/profile-photo')
+      return data.data
+    },
+  })
+}
+
+export function useUploadMyPhoto() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const form = new FormData()
+      form.append('photo', file)
+      return (await api.post<{ data: { photo_url: string } }>('/ess/profile-photo', form)).data.data
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ess-profile-photo'] }),
   })
 }
 
@@ -111,7 +133,8 @@ export function useActOnInboxItem() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ item, decision }: { item: InboxItem; decision: 'approve' | 'reject' }) => {
-      if (item.module === 'overtime') {
+      // overtime & roster both use an /act endpoint with an approved|rejected decision.
+      if (item.module === 'overtime' || item.module === 'roster') {
         return api.post(`${item.endpoint}/act`, { decision: decision === 'approve' ? 'approved' : 'rejected' })
       }
       return api.post(`${item.endpoint}/${decision}`)

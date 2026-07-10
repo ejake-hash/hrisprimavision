@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/badge'
 import { useCan } from '@/lib/can'
 import { useAuthStore } from '@/stores/auth'
 import { useRefreshProfile } from '@/features/auth/api'
-import { useEmployees } from './api'
+import { useAllEmployees } from './api'
+import type { Employee } from './types'
 import {
   useCreateUserAccount,
   useDeleteUserAccount,
@@ -85,10 +86,162 @@ function RolePicker({
   )
 }
 
-function CreateAccountSection({ roles, canManageRoles }: { roles: RoleInfo[]; canManageRoles: boolean }) {
+/** Searchable, typeahead employee picker (native <select> can't be searched). */
+function EmployeeCombobox({
+  employees,
+  value,
+  onChange,
+  emptyText,
+}: {
+  employees: Employee[]
+  value: string
+  onChange: (id: string) => void
+  emptyText: string
+}) {
   const { t } = useTranslation()
-  const { data: employeesPage } = useEmployees(null)
-  const employees = employeesPage?.data ?? []
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const wrapRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function onDocClick(e: MouseEvent) {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDocClick)
+    return () => document.removeEventListener('mousedown', onDocClick)
+  }, [])
+
+  const selected = employees.find((e) => String(e.id) === value) ?? null
+  const label = selected ? `${selected.employee_number} — ${selected.full_name}` : ''
+  const q = query.trim().toLowerCase()
+  const filtered = q
+    ? employees.filter(
+        (e) => e.full_name.toLowerCase().includes(q) || e.employee_number.toLowerCase().includes(q),
+      )
+    : employees
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <Input
+        value={open ? query : label}
+        placeholder={t('accounts.search_employee')}
+        onFocus={() => {
+          setOpen(true)
+          setQuery('')
+        }}
+        onChange={(e) => {
+          setQuery(e.target.value)
+          setOpen(true)
+        }}
+      />
+      {open && (
+        <div className="bg-popover absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border shadow-md">
+          {value && (
+            <button
+              type="button"
+              className="text-muted-foreground hover:bg-muted block w-full border-b px-3 py-2 text-left text-sm"
+              onClick={() => {
+                onChange('')
+                setQuery('')
+                setOpen(false)
+              }}
+            >
+              {t('accounts.select_employee')}
+            </button>
+          )}
+          {filtered.length === 0 ? (
+            <div className="text-muted-foreground px-3 py-2 text-sm">{emptyText}</div>
+          ) : (
+            filtered.map((e) => (
+              <button
+                type="button"
+                key={e.id}
+                className="hover:bg-muted block w-full px-3 py-2 text-left text-sm"
+                onClick={() => {
+                  onChange(String(e.id))
+                  setOpen(false)
+                }}
+              >
+                <span className="text-muted-foreground">{e.employee_number}</span> — {e.full_name}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function StatTile({ label, value, tone }: { label: string; value: number; tone?: 'success' | 'warning' }) {
+  const toneClass =
+    tone === 'success' ? 'text-success' : tone === 'warning' ? 'text-warning' : 'text-foreground'
+  return (
+    <div className="rounded-lg border p-4">
+      <div className={`text-2xl font-bold ${toneClass}`}>{value}</div>
+      <div className="text-muted-foreground text-sm">{label}</div>
+    </div>
+  )
+}
+
+function AccountSummarySection({
+  total,
+  withAccount,
+  withoutAccount,
+  onCreateFor,
+}: {
+  total: number
+  withAccount: number
+  withoutAccount: Employee[]
+  onCreateFor: (id: number) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{t('accounts.summary_title')}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatTile label={t('accounts.summary_total')} value={total} />
+          <StatTile label={t('accounts.summary_with_account')} value={withAccount} tone="success" />
+          <StatTile label={t('accounts.summary_without_account')} value={withoutAccount.length} tone="warning" />
+        </div>
+        {withoutAccount.length > 0 && (
+          <div>
+            <p className="text-muted-foreground mb-2 text-sm font-medium">
+              {t('accounts.summary_without_account')}
+            </p>
+            <div className="max-h-64 divide-y overflow-auto rounded-md border">
+              {withoutAccount.map((e) => (
+                <div key={e.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                  <span className="min-w-0 truncate">
+                    <span className="text-muted-foreground">{e.employee_number}</span> — {e.full_name}
+                  </span>
+                  <Button variant="outline" size="sm" onClick={() => onCreateFor(e.id)}>
+                    {t('accounts.create')}
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function CreateAccountSection({
+  roles,
+  canManageRoles,
+  employees,
+  prefill,
+}: {
+  roles: RoleInfo[]
+  canManageRoles: boolean
+  employees: Employee[]
+  prefill: { id: number; nonce: number } | null
+}) {
+  const { t } = useTranslation()
   const create = useCreateUserAccount()
 
   const empty = {
@@ -111,6 +264,12 @@ function CreateAccountSection({ roles, canManageRoles }: { roles: RoleInfo[]; ca
       email: emp?.email ?? f.email,
     }))
   }
+
+  // Prefill when the summary "Buat Akun" quick action fires.
+  useEffect(() => {
+    if (prefill) pickEmployee(String(prefill.id))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill?.nonce])
 
   const toggleRole = (role: string) =>
     setForm((f) => ({
@@ -141,63 +300,60 @@ function CreateAccountSection({ roles, canManageRoles }: { roles: RoleInfo[]; ca
         <CardTitle className="text-base">{t('accounts.create_title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <form className="space-y-4" onSubmit={submit}>
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1">
+        <form className="space-y-5" onSubmit={submit}>
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1.5">
               <Label htmlFor="employee">{t('accounts.link_employee')}</Label>
-              <Select
-                id="employee"
-                className="w-full sm:w-64"
+              <EmployeeCombobox
+                employees={employees}
                 value={form.employee_id}
-                onChange={(e) => pickEmployee(e.target.value)}
-              >
-                <option value="">{t('accounts.select_employee')}</option>
-                {employees.map((emp) => (
-                  <option key={emp.id} value={emp.id}>
-                    {emp.employee_number} — {emp.full_name}
-                  </option>
-                ))}
-              </Select>
+                onChange={pickEmployee}
+                emptyText={
+                  employees.length === 0 ? t('accounts.all_have_accounts') : t('accounts.no_employee_match')
+                }
+              />
+              {employees.length > 0 && (
+                <p className="text-muted-foreground text-xs">
+                  {t('accounts.without_account_hint', { count: employees.length })}
+                </p>
+              )}
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="name">{t('accounts.name')}</Label>
               <Input
                 id="name"
-                className="w-48"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="email">{t('accounts.email')}</Label>
               <Input
                 id="email"
                 type="email"
-                className="w-56"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="phone">{t('accounts.phone')}</Label>
               <Input
                 id="phone"
-                className="w-40"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="space-y-1">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
               <Label htmlFor="password">{t('accounts.password')}</Label>
               <div className="flex gap-2">
                 <Input
                   id="password"
-                  className="w-56"
+                  className="max-w-sm"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   required
@@ -208,11 +364,10 @@ function CreateAccountSection({ roles, canManageRoles }: { roles: RoleInfo[]; ca
               </div>
               <p className="text-muted-foreground text-xs">{t('accounts.password_hint')}</p>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="status">{t('accounts.status')}</Label>
               <Select
                 id="status"
-                className="sm:w-auto"
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value as AccountStatus })}
               >
@@ -292,7 +447,7 @@ function ManageAccountPanel({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle className="text-base">
           {t('accounts.manage_title')}: {account.name} <span className="text-muted-foreground">({account.email})</span>
         </CardTitle>
@@ -338,7 +493,7 @@ function ManageAccountPanel({
           <div className="flex flex-wrap items-center gap-2">
             <Input
               id="mng-pwd"
-              className="w-56"
+              className="w-full sm:w-56"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('accounts.password_hint')}
@@ -380,7 +535,7 @@ function AccountsListSection({
         <CardTitle className="text-base">{t('accounts.list_title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -435,9 +590,19 @@ export function EmployeeAccountsPage() {
   const { t } = useTranslation()
   const { data: accounts = [], isLoading } = useUserAccounts()
   const { data: roles = [] } = useRoles()
+  const { data: employees = [] } = useAllEmployees()
   const canManageRoles = useCan('role.manage')
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [prefill, setPrefill] = useState<{ id: number; nonce: number } | null>(null)
   const selected = accounts.find((a) => a.id === selectedId) ?? null
+
+  const linkedEmployeeIds = new Set(accounts.map((a) => a.employee?.id).filter(Boolean) as number[])
+  const withoutAccount = employees.filter((e) => !linkedEmployeeIds.has(e.id))
+
+  const createFor = (id: number) => {
+    setPrefill((p) => ({ id, nonce: (p?.nonce ?? 0) + 1 }))
+    document.getElementById('create-account-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   return (
     <div className="space-y-6">
@@ -445,7 +610,20 @@ export function EmployeeAccountsPage() {
         <h1 className="text-2xl font-bold tracking-tight">{t('accounts.title')}</h1>
         <p className="text-muted-foreground text-sm">{t('accounts.subtitle')}</p>
       </div>
-      <CreateAccountSection roles={roles} canManageRoles={canManageRoles} />
+      <AccountSummarySection
+        total={employees.length}
+        withAccount={linkedEmployeeIds.size}
+        withoutAccount={withoutAccount}
+        onCreateFor={createFor}
+      />
+      <div id="create-account-card">
+        <CreateAccountSection
+          roles={roles}
+          canManageRoles={canManageRoles}
+          employees={withoutAccount}
+          prefill={prefill}
+        />
+      </div>
       <AccountsListSection accounts={accounts} isLoading={isLoading} onManage={setSelectedId} />
       {selected && (
         <ManageAccountPanel

@@ -10,11 +10,11 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
+      includeAssets: ['favicon-32.png', 'favicon-16.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
-        name: 'Prima Vision — HRIS & HCM',
-        short_name: 'Prima Vision',
-        description: 'HRIS & HCM untuk UKM Indonesia — payroll, absensi, cuti, ESS.',
+        name: 'Rekam Absen — HRIS & HCM',
+        short_name: 'Rekam Absen',
+        description: 'Rekam Absen — HRIS & HCM untuk UKM Indonesia: payroll, absensi, cuti, ESS.',
         lang: 'id',
         theme_color: '#2D82E3',
         background_color: '#ffffff',
@@ -22,9 +22,9 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         icons: [
-          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

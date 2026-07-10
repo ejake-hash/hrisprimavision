@@ -2,6 +2,7 @@
 
 namespace App\Domains\Core\Http\Requests;
 
+use App\Domains\Tenancy\Support\Settings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,6 +17,7 @@ class StoreEmployeeRequest extends FormRequest
     {
         return [
             'employee_number' => ['required', 'string', 'max:50', Rule::unique('employees', 'employee_number')],
+            'fingerprint_id' => ['nullable', 'string', 'max:32', Rule::unique('employees', 'fingerprint_id')],
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
@@ -33,8 +35,9 @@ class StoreEmployeeRequest extends FormRequest
             'position_id' => ['nullable', 'integer', Rule::exists('positions', 'id')],
             'manager_id' => ['nullable', 'integer', Rule::exists('employees', 'id')],
             'join_date' => ['required', 'date'],
-            'employment_status' => ['nullable', Rule::in(['probation', 'contract', 'permanent', 'resigned', 'terminated'])],
+            'employment_status' => ['nullable', Rule::in((array) app(Settings::class)->get('employee.employment_statuses'))],
             'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'custom_fields' => ['nullable', 'array'],
         ];
     }
 }

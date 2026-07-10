@@ -219,7 +219,7 @@ export function DashboardPage() {
   const [tab, setTab] = useState<'ann' | 'con' | 'tsk'>('ann')
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Attention banner */}
       {unread > 0 && (
         <Link

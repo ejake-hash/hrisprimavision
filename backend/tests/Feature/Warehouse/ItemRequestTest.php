@@ -72,7 +72,7 @@ class ItemRequestTest extends TestCase
         // The employee cannot approve their own request.
         $this->postJson("/api/v1/warehouse/item-requests/{$reqId}/approve")->assertForbidden();
 
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
         $this->postJson("/api/v1/warehouse/item-requests/{$reqId}/approve", ['note' => 'ok'])
             ->assertOk()->assertJsonPath('data.status', 'approved');
 
@@ -99,7 +99,7 @@ class ItemRequestTest extends TestCase
         $lineId = $this->getJson("/api/v1/warehouse/item-requests/{$reqId}")->json('data.lines.0.id');
         $this->postJson("/api/v1/warehouse/item-requests/{$reqId}/submit");
 
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
         $this->postJson("/api/v1/warehouse/item-requests/{$reqId}/approve");
 
         // Requested 5 but only 3 in stock → oversell surfaces as 422 and nothing changes.
@@ -120,7 +120,7 @@ class ItemRequestTest extends TestCase
         $lineId = $this->getJson("/api/v1/warehouse/item-requests/{$reqId}")->json('data.lines.0.id');
         $this->postJson("/api/v1/warehouse/item-requests/{$reqId}/submit");
 
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
         $this->postJson("/api/v1/warehouse/item-requests/{$reqId}/approve");
 
         $this->postJson("/api/v1/warehouse/item-requests/{$reqId}/issue", [
@@ -148,7 +148,7 @@ class ItemRequestTest extends TestCase
         Sanctum::actingAs($this->newUser($this->tenant, 'employee'));
         $this->postJson('/api/v1/warehouse/item-requests', $this->payload())->assertStatus(201);
 
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
         $this->getJson('/api/v1/warehouse/item-requests')->assertOk()->assertJsonCount(1, 'data');
     }
 
@@ -174,7 +174,7 @@ class ItemRequestTest extends TestCase
         $reqId = $this->postJson('/api/v1/warehouse/item-requests', $this->payload())->json('data.id');
 
         $tenantB = $this->newTenant();
-        Sanctum::actingAs($this->newUser($tenantB, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($tenantB, 'ga'));
         $this->getJson("/api/v1/warehouse/item-requests/{$reqId}")->assertNotFound();
     }
 }

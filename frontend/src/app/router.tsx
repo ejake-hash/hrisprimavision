@@ -12,6 +12,9 @@ import { StockPage } from '@/features/warehouse/StockPage'
 import { ProcurementPage } from '@/features/warehouse/ProcurementPage'
 import { ItemRequestsPage } from '@/features/warehouse/ItemRequestsPage'
 import { WarehouseDashboardPage } from '@/features/warehouse/WarehouseDashboardPage'
+import { RolesPage } from '@/features/identity/RolesPage'
+import { OrgPage } from '@/features/org/OrgPage'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 import { PayrollRunsPage } from '@/features/payroll/PayrollRunsPage'
 import { PayrollRunDetailPage } from '@/features/payroll/PayrollRunDetailPage'
 import { SalaryConfigPage } from '@/features/payroll/SalaryConfigPage'
@@ -110,6 +113,18 @@ const router = createBrowserRouter([
             children: [{ path: '/warehouse/requests', element: <ItemRequestsPage /> }],
           },
           {
+            element: <RequirePermission permission="role.manage" />,
+            children: [{ path: '/settings/roles', element: <RolesPage /> }],
+          },
+          {
+            element: <RequirePermission permission="master.manage" />,
+            children: [{ path: '/settings/org', element: <OrgPage /> }],
+          },
+          {
+            element: <RequirePermission permission="company.configure" />,
+            children: [{ path: '/settings/rules', element: <SettingsPage /> }],
+          },
+          {
             element: <RequirePermission permission="recruitment.view" />,
             children: [{ path: '/recruitment', element: <RecruitmentPage /> }],
           },
@@ -126,7 +141,7 @@ const router = createBrowserRouter([
             children: [{ path: '/learning', element: <LearningPage /> }],
           },
           {
-            element: <RequirePermission permission={['leave.approve', 'overtime.approve', 'reimbursement.approve']} />,
+            element: <RequirePermission permission={['leave.approve', 'overtime.approve', 'reimbursement.approve', 'roster.approve']} />,
             children: [{ path: '/approvals', element: <ApprovalsInboxPage /> }],
           },
         ],

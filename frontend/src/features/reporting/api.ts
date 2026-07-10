@@ -60,8 +60,9 @@ export function useHeadcount() {
   })
 }
 
-export function usePayrollCost(year: number) {
+export function usePayrollCost(year: number, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['reporting-payroll-cost', year],
     queryFn: async () => {
       const { data } = await api.get<{ data: PayrollCost }>('/reporting/payroll-cost', { params: { year } })

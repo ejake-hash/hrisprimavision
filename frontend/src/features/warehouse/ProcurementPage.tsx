@@ -229,7 +229,7 @@ function PODetail({ id }: { id: number }) {
           <div className="col-span-2"><p className="text-muted-foreground text-xs">{t('wh.total')}</p><span className="font-semibold tabular-nums">{idr(Number(po.total_amount))}</span></div>
         </div>
 
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -304,15 +304,15 @@ export function ProcurementPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="text-base">{t('wh.po_list')}</CardTitle>
-            <Select className="w-44" value={status} onChange={(e) => setStatus(e.target.value as POStatus | '')}>
+            <Select className="w-full sm:w-44" value={status} onChange={(e) => setStatus(e.target.value as POStatus | '')}>
               <option value="">{t('wh.all_status')}</option>
               {STATUSES.map((s) => <option key={s} value={s}>{t(`wh.status_${s}`)}</option>)}
             </Select>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border">
+            <div className="rounded-md border overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>

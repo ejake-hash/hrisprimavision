@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Route;
 Route::apiResource('users', UserController::class);
 Route::put('users/{user}/roles', [UserController::class, 'syncRoles'])->name('users.roles');
 Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
-Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+// Role & Access management (role.manage). Listing also open to user.manage (for assignment UI).
+Route::get('permissions', [RoleController::class, 'permissions'])->name('permissions.index');
+Route::apiResource('roles', RoleController::class)->only(['index', 'store', 'update', 'destroy']);
 
 // Self-service password change (any authenticated user).
 Route::post('auth/change-password', ChangePasswordController::class)->name('auth.change-password');

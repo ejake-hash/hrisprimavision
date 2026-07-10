@@ -78,11 +78,11 @@ export function ReimbursementPage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="amount">{t('reimbursement.amount')}</Label>
-                <Input id="amount" type="number" className="w-40" value={form.amount || ''} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} />
+                <Input id="amount" type="number" className="w-full sm:w-40" value={form.amount || ''} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="desc">{t('reimbursement.description')}</Label>
-                <Input id="desc" className="w-56" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                <Input id="desc" className="w-full sm:w-56" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </div>
               <Button type="submit" disabled={create.isPending}>
                 {t('reimbursement.submit')}
@@ -93,7 +93,7 @@ export function ReimbursementPage() {
         </Card>
       )}
 
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>

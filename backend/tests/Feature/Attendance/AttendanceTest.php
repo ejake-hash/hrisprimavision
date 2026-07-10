@@ -2,15 +2,19 @@
 
 namespace Tests\Feature\Attendance;
 
+use App\Domains\Attendance\Models\Shift;
+use App\Domains\Attendance\Models\ShiftAssignment;
 use App\Domains\Attendance\Services\AttendanceService;
 use App\Domains\Attendance\Services\OvertimeService;
 use App\Domains\Core\Models\Employee;
+use App\Domains\Identity\Actions\ProvisionTenantRoles;
 use App\Domains\Payroll\Models\EmployeeSalaryComponent;
 use App\Domains\Payroll\Models\Payslip;
 use App\Domains\Payroll\Models\PayslipLine;
 use App\Domains\Payroll\Models\SalaryComponent;
 use App\Domains\Payroll\Services\PayrollRunService;
 use App\Domains\Tenancy\Models\Tenant;
+use App\Domains\Tenancy\Support\Settings;
 use App\Models\User;
 use Database\Seeders\ComplianceReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -66,6 +70,57 @@ class AttendanceTest extends TestCase
         $this->assertSame(510, $out->work_minutes); // 08:30 → 17:00 = 8h30m
     }
 
+    public function test_lateness_is_judged_against_the_assigned_shift(): void
+    {
+        $employee = Employee::factory()->create();
+        $siang = Shift::create(['name' => 'Siang', 'code' => 'S', 'start_time' => '13:00', 'end_time' => '21:00']);
+        ShiftAssignment::create(['employee_id' => $employee->id, 'shift_id' => $siang->id, 'work_date' => '2026-07-06']);
+
+        $svc = app(AttendanceService::class);
+
+        // 13:10 on a 13:00 shift = 10 min late (NOT ~5h late against the old fixed 08:00).
+        $rec = $svc->clockIn($employee->id, Carbon::parse('2026-07-06 13:10:00'));
+        $this->assertSame('late', $rec->status);
+        $this->assertSame(10, $rec->late_minutes);
+    }
+
+    public function test_grace_period_forgives_minor_lateness(): void
+    {
+        app(Settings::class)->set('attendance.grace_minutes', 15);
+        $employee = Employee::factory()->create();
+        $svc = app(AttendanceService::class);
+
+        // 08:10 within the 15-min grace of the default 08:00 start → present, 0 late.
+        $within = $svc->clockIn($employee->id, Carbon::parse('2026-07-06 08:10:00'));
+        $this->assertSame('present', $within->status);
+        $this->assertSame(0, $within->late_minutes);
+
+        // 08:20 exceeds grace → late counted from the scheduled start (20 min).
+        $employee2 = Employee::factory()->create();
+        $beyond = $svc->clockIn($employee2->id, Carbon::parse('2026-07-06 08:20:00'));
+        $this->assertSame('late', $beyond->status);
+        $this->assertSame(20, $beyond->late_minutes);
+    }
+
+    public function test_night_shift_clocks_out_the_next_morning(): void
+    {
+        $employee = Employee::factory()->create();
+        $malam = Shift::create(['name' => 'Malam', 'code' => 'M', 'start_time' => '20:30', 'end_time' => '08:30', 'is_night' => true]);
+        ShiftAssignment::create(['employee_id' => $employee->id, 'shift_id' => $malam->id, 'work_date' => '2026-07-06']);
+
+        $svc = app(AttendanceService::class);
+
+        // Clock in 20:25 (before the 20:30 start) → on time, not hundreds of minutes late.
+        $in = $svc->clockIn($employee->id, Carbon::parse('2026-07-06 20:25:00'));
+        $this->assertSame('present', $in->status);
+        $this->assertSame(0, $in->late_minutes);
+
+        // Clock out at 08:30 the next day finds the open record from 2026-07-06.
+        $out = $svc->clockOut($employee->id, Carbon::parse('2026-07-07 08:30:00'));
+        $this->assertSame('2026-07-06', $out->work_date->toDateString());
+        $this->assertSame(725, $out->work_minutes); // 20:25 → 08:30 = 12h05m
+    }
+
     public function test_approved_overtime_is_paid_via_payroll(): void
     {
         $this->seed(ComplianceReferenceSeeder::class);
@@ -100,7 +155,7 @@ class AttendanceTest extends TestCase
             'tenant_id' => $this->tenant->id, 'name' => 'Staff', 'employee_id' => $employee->id,
             'email' => uniqid().'@test.local', 'password' => 'password', 'status' => 'active',
         ]);
-        (new \App\Domains\Identity\Actions\ProvisionTenantRoles)($this->tenant->id);
+        (new ProvisionTenantRoles)($this->tenant->id);
         $staff->assignRole('employee');
 
         Sanctum::actingAs($staff);

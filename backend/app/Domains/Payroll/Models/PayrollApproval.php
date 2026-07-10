@@ -13,11 +13,17 @@ class PayrollApproval extends Model
 
     protected $guarded = ['id'];
 
-    /** The default HR → Finance → Owner chain (stage, required permission). */
+    /**
+     * Default Keuangan → Keuangan → Direktur chain (stage, required permission).
+     * Payroll is fully owned by Finance (HR has no payroll access); the final lock is
+     * withheld from finance and reserved for the Direktur (company_admin). For a strict
+     * maker/checker split, create a `finance_lead` role holding payroll.approve via the
+     * Role module and remove payroll.approve from `finance`.
+     */
     public const DEFAULT_CHAIN = [
-        ['stage' => 'HR', 'permission' => 'payroll.run'],
-        ['stage' => 'Finance', 'permission' => 'payroll.approve'],
-        ['stage' => 'Owner', 'permission' => 'payroll.lock'],
+        ['stage' => 'Keuangan', 'permission' => 'payroll.run'],
+        ['stage' => 'Keuangan', 'permission' => 'payroll.approve'],
+        ['stage' => 'Direktur', 'permission' => 'payroll.lock'],
     ];
 
     protected function casts(): array

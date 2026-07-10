@@ -22,10 +22,10 @@ class AnalyticsController extends Controller
         ]);
     }
 
-    /** Payroll cost dashboard (FR-RPT-6). */
+    /** Payroll cost dashboard (FR-RPT-6). Finance-only — salary cost is not HR-visible. */
     public function payrollCost(Request $request): JsonResponse
     {
-        abort_unless($request->user()->can('report.view'), 403);
+        abort_unless($request->user()->can('payroll.view'), 403);
 
         $year = (int) ($request->query('year') ?: now()->year);
 

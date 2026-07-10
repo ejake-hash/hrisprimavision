@@ -5,6 +5,7 @@ use App\Domains\Ess\Http\Controllers\DirectoryController;
 use App\Domains\Ess\Http\Controllers\MyPayslipController;
 use App\Domains\Ess\Http\Controllers\NotificationController;
 use App\Domains\Ess\Http\Controllers\ProfileChangeController;
+use App\Domains\Ess\Http\Controllers\ProfilePhotoController;
 use Illuminate\Support\Facades\Route;
 
 // Registered under /api/v1 with ['auth:sanctum','tenant'] by routes/api.php.
@@ -23,6 +24,10 @@ Route::prefix('ess')->name('ess.')->group(function () {
 
     // Employee directory (FR-ESS-8) — available to every staff member.
     Route::get('directory', [DirectoryController::class, 'index'])->name('directory.index');
+
+    // Self-service profile photo (FR-ESS-4) — applied directly, no approval.
+    Route::get('profile-photo', [ProfilePhotoController::class, 'show'])->name('profile-photo.show');
+    Route::post('profile-photo', [ProfilePhotoController::class, 'store'])->name('profile-photo.store');
 
     // Self-service profile change requests (FR-ESS-4).
     Route::get('profile-changes', [ProfileChangeController::class, 'index'])->name('profile-changes.index');

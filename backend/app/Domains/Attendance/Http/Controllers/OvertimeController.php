@@ -7,6 +7,7 @@ use App\Domains\Attendance\Http\Resources\OvertimeRequestResource;
 use App\Domains\Attendance\Models\OvertimeRequest;
 use App\Domains\Attendance\Services\OvertimeService;
 use App\Domains\Ess\Services\Notifier;
+use App\Domains\Tenancy\Support\Settings;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -46,8 +47,11 @@ class OvertimeController extends Controller
             : $user->employee_id;
         abort_if($employeeId === null, 422, 'Akun tidak tertaut ke data karyawan.');
 
+        $category = $data['category'] ?? 'LEMBUR';
+        $amount = $this->resolveAmount($data, $category);
+
         try {
-            $ot = $this->overtime->request($employeeId, $data['work_date'], (float) $data['hours'], (bool) ($data['holiday'] ?? false), $data['reason'] ?? null);
+            $ot = $this->overtime->request($employeeId, $data['work_date'], $amount, (bool) ($data['holiday'] ?? false), $data['reason'] ?? null, $category);
         } catch (\RuntimeException $e) {
             abort(422, $e->getMessage());
         }
@@ -58,6 +62,29 @@ class OvertimeController extends Controller
             ['request_id' => $ot->id, 'url' => '/attendance']);
 
         return (new OvertimeRequestResource($ot))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Normalise the submitted amount to what OvertimeService::request expects:
+     * a day-count for count-based categories, else time in the tenant's unit
+     * (hours or minutes), converting whichever field the client sent.
+     */
+    private function resolveAmount(array $data, string $category): float
+    {
+        $basis = $this->overtime->category($category)['basis'];
+
+        if (in_array($basis, ['per_day', 'leave_credit'], true)) {
+            return (float) ($data['quantity'] ?? 0);
+        }
+
+        $hours = $data['hours'] ?? null;
+        $minutes = $data['minutes'] ?? null;
+
+        if (app(Settings::class)->get('overtime.unit') === 'minutes') {
+            return (float) ($minutes ?? ($hours !== null ? $hours * 60 : 0));
+        }
+
+        return (float) ($hours ?? ($minutes !== null ? $minutes / 60 : 0));
     }
 
     public function act(Request $request, OvertimeRequest $overtimeRequest): OvertimeRequestResource

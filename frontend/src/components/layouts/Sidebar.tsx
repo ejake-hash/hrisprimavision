@@ -82,18 +82,16 @@ export function Sidebar({ collapsed, mobileOpen }: { collapsed: boolean; mobileO
     >
       {/* Brand */}
       <div className="flex h-[62px] items-center gap-2.5 border-b px-4">
-        <div
-          className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] text-white shadow-[0_4px_10px_rgba(45,130,227,0.28)]"
-          style={{ background: 'linear-gradient(150deg,#3E93F0,#2372D6)' }}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M6.5 15.5a3.5 3.5 0 0 1 .4-6.98A4.5 4.5 0 0 1 15.8 8.6a3.2 3.2 0 0 1 1.7 6.9z"
-              fill="#fff"
-            />
-            <circle cx="16.5" cy="7.5" r="2.6" fill="#BFDBFB" />
-          </svg>
-        </div>
+        <img
+          src="/brand/rekamabsen-mark.png"
+          alt={t('app.name')}
+          className="h-9 w-9 shrink-0 dark:hidden"
+        />
+        <img
+          src="/brand/rekamabsen-mark-white.png"
+          alt={t('app.name')}
+          className="hidden h-9 w-9 shrink-0 dark:block"
+        />
         <div className={cn('flex min-w-0 flex-col leading-tight', collapsed && 'lg:hidden')}>
           <span className="truncate text-sm font-semibold">{t('app.name')}</span>
           <span className="text-[11px] text-muted-foreground">{t('app.tagline')}</span>

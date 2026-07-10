@@ -129,11 +129,11 @@ export function LifecyclePage() {
                 </div>
                 <div className="space-y-1">
                   <Label>{t('lifecycle.to_salary')}</Label>
-                  <Input type="number" className="w-40" value={form.to_base_salary || ''} onChange={(e) => setForm({ ...form, to_base_salary: Number(e.target.value) })} />
+                  <Input type="number" className="w-full sm:w-40" value={form.to_base_salary || ''} onChange={(e) => setForm({ ...form, to_base_salary: Number(e.target.value) })} />
                 </div>
                 <div className="space-y-1">
                   <Label>{t('lifecycle.note')}</Label>
-                  <Input className="w-56" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+                  <Input className="w-full sm:w-56" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
                 </div>
                 <Button type="submit" disabled={record.isPending}>
                   {t('lifecycle.record')}
@@ -148,7 +148,8 @@ export function LifecyclePage() {
               <CardTitle className="text-base">{t('lifecycle.history')}</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
+              <div className="overflow-x-auto">
+                <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t('lifecycle.effective_date')}</TableHead>
@@ -183,7 +184,8 @@ export function LifecyclePage() {
                     ))
                   )}
                 </TableBody>
-              </Table>
+                </Table>
+              </div>
             </CardContent>
           </Card>
 
@@ -192,7 +194,7 @@ export function LifecyclePage() {
               const items = byType(type)
               return (
                 <Card key={type}>
-                  <CardHeader className="flex-row items-center justify-between space-y-0">
+                  <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
                     <CardTitle className="text-base">{t(`lifecycle.${type}`)}</CardTitle>
                     {items.length === 0 && (
                       <Button size="sm" variant="outline" disabled={startChecklist.isPending} onClick={() => startChecklist.mutate(type)}>

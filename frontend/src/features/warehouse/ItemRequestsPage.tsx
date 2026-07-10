@@ -198,12 +198,12 @@ function RequestDetail({ id }: { id: number }) {
         <Badge variant={STATUS_VARIANT[ir.status]}>{t(`wh.status_${ir.status}`)}</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 text-sm">
+        <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           <div><p className="text-muted-foreground text-xs">{t('wh.needed_date')}</p>{fmtDate(ir.needed_date)}</div>
           <div><p className="text-muted-foreground text-xs">{t('wh.purpose')}</p>{ir.purpose ?? '—'}</div>
         </div>
 
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -273,15 +273,15 @@ export function ItemRequestsPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="text-base">{t('wh.request_list')}</CardTitle>
-            <Select className="w-44" value={status} onChange={(e) => setStatus(e.target.value as IRStatus | '')}>
+            <Select className="w-full sm:w-44" value={status} onChange={(e) => setStatus(e.target.value as IRStatus | '')}>
               <option value="">{t('wh.all_status')}</option>
               {STATUSES.map((s) => <option key={s} value={s}>{t(`wh.status_${s}`)}</option>)}
             </Select>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border">
+            <div className="rounded-md border overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>

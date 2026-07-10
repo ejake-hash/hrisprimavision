@@ -12,7 +12,7 @@ export function MyPayslipsPage() {
   const { data: payslips = [] } = useMyPayslips()
 
   return (
-    <div className="mx-auto max-w-md space-y-4 pb-8">
+    <div className="mx-auto max-w-md space-y-6 pb-8">
       <h1 className="text-2xl font-bold tracking-tight">{t('mypayslip.title')}</h1>
 
       {payslips.length === 0 ? (

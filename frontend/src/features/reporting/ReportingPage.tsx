@@ -49,14 +49,15 @@ export function ReportingPage() {
   const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(currentYear)
+  const canPayrollCost = useCan('payroll.view')
   const { data: hc } = useHeadcount()
-  const { data: cost } = usePayrollCost(year)
+  const { data: cost } = usePayrollCost(year, canPayrollCost)
   const { data: turnover } = useTurnover(year)
   const canExport = useCan('report.export')
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold tracking-tight">{t('reporting.title')}</h1>
         {canExport && (
           <Button variant="outline" size="sm" onClick={() => downloadEmployeeCsv()}>
@@ -123,8 +124,9 @@ export function ReportingPage() {
         </Card>
       )}
 
+      {canPayrollCost && (
       <Card>
-        <CardHeader className="flex-row items-center justify-between space-y-0">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between space-y-0">
           <CardTitle className="text-base">{t('reporting.payroll_cost')}</CardTitle>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="ghost" onClick={() => setYear((y) => y - 1)}>
@@ -136,7 +138,7 @@ export function ReportingPage() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -171,6 +173,7 @@ export function ReportingPage() {
           </Table>
         </CardContent>
       </Card>
+      )}
     </div>
   )
 }

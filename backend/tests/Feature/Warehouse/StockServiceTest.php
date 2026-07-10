@@ -29,7 +29,7 @@ class StockServiceTest extends TestCase
 
     public function test_stock_moves_through_in_out_oversell_transfer_and_opname(): void
     {
-        Sanctum::actingAs($this->newUser($this->tenant, 'hr_admin'));
+        Sanctum::actingAs($this->newUser($this->tenant, 'ga'));
 
         // Master data straight from the models under tenant context.
         $this->forTenant($this->tenant->id);
